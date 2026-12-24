@@ -3,6 +3,7 @@
 //   node tools/owner.mjs connect <デプロイID>  Gemini の鍵を Apps Script に預け、private/register.html を作る
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -21,13 +22,22 @@ else {
 function makeKey() {
   const key = crypto.randomBytes(32).toString('base64url');
   const hash = crypto.createHash('sha256').update(key).digest('base64');
-  fs.mkdirSync(at('private'), { recursive: true });
+  makePrivateFolder();
   fs.writeFileSync(at('private', 'key'), key);
   fs.writeFileSync(at('gas', 'Owner.js'), `const OWNER_KEY_HASH = '${hash}';\n`);
   console.log('鍵を作りました。gas/ を送ってデプロイしてください。');
 }
 
+// 中のファイルも本人しか読めない。Windows では mode が効かないので icacls を使う。
+function makePrivateFolder() {
+  fs.mkdirSync(at('private'), { recursive: true, mode: 0o700 });
+  if (process.platform !== 'win32') return fs.chmodSync(at('private'), 0o700);
+  const me = os.userInfo().username;
+  execFileSync('icacls', [at('private'), '/inheritance:r', '/grant:r', `${me}:(OI)(CI)F`], { stdio: 'ignore' });
+}
+
 async function connect() {
+  makePrivateFolder();
   const key = fs.readFileSync(at('private', 'key'), 'utf8');
   const gemini = /^GEMINI_API_KEY=(.+)$/m.exec(fs.readFileSync(at('.env'), 'utf8'))[1].trim();
   const response = await fetch(`https://script.google.com/macros/s/${deploymentId}/exec`, {
