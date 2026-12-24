@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import QRCode from 'qrcode';
 
 const root = path.join(import.meta.dirname, '..');
 const at = (...parts) => path.join(root, ...parts);
@@ -47,12 +48,13 @@ async function connect() {
   });
   const reply = await response.json().catch(() => ({ error: `HTTP ${response.status}。authorize の実行がまだかもしれません` }));
   if (!reply.ok) throw new Error(`設定できませんでした: ${reply.error}`);
-  writeRegisterPage(`${PAGE}#${deploymentId}.${key}`);
+  await writeRegisterPage(`${PAGE}#${deploymentId}.${key}`);
   console.log('設定しました。private/register.html を開いて端末を登録してください。');
 }
 
-function writeRegisterPage(link) {
-  const svg = execFileSync(process.execPath, [at('node_modules', 'qrcode', 'bin', 'qrcode'), '-t', 'svg', link], { encoding: 'utf8' });
+async function writeRegisterPage(link) {
+  // 別のコマンドに渡すと、失敗したときのエラー文に鍵が出る。
+  const svg = await QRCode.toString(link, { type: 'svg' });
   fs.writeFileSync(at('private', 'register.html'), `<!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer">
 <title>声の予定 端末の登録</title>
