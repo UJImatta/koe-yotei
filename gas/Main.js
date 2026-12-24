@@ -1,0 +1,151 @@
+const CALENDAR_NAME = '声の予定';
+const RESULT_CACHE_SECONDS = 6 * 60 * 60;
+const LOCK_WAIT_MS = 20 * 1000;
+
+// 持ち主がエディタから1回だけ実行し、2つの権限を許可する。
+function authorize() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  withLock_('calendar', () => readCalendarId_() || createCalendar_());
+}
+
+function doGet() {
+  return respond_({ ok: true });
+}
+
+function doPost(e) {
+  try {
+    return respond_(handle_(readBody(e?.postData?.contents)));
+  } catch (error) {
+    return respond_({ ok: false, error: error instanceof ApiError ? error.code : 'upstream' });
+  }
+}
+
+function respond_(body) {
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function handle_(body) {
+  if (body.action === 'setup') return setup_(body);
+  checkKey_(body.key);
+  if (body.action === 'add') return add_(body);
+  if (body.action === 'undo') return undo_(body);
+  return fail('bad_request');
+}
+
+function setup_(body) {
+  return withLock_('not_ready', () => {
+    const properties = PropertiesService.getScriptProperties();
+    if (properties.getProperty('KEY_HASH')) fail('auth');
+    const { key, gemini } = readSetupRequest(body);
+    properties.setProperties({ KEY_HASH: hash_(key), GEMINI_KEY: gemini });
+    return { ok: true };
+  });
+}
+
+function checkKey_(key) {
+  const expected = PropertiesService.getScriptProperties().getProperty('KEY_HASH');
+  if (!expected) fail('not_ready');
+  if (typeof key !== 'string' || hash_(key) !== expected) fail('auth');
+}
+
+function hash_(text) {
+  return Utilities.base64Encode(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8),
+  );
+}
+
+function add_(body) {
+  const { requestId, input } = readAddRequest(body);
+  const cache = CacheService.getScriptCache();
+  const parsed = cache.get(requestId) || JSON.stringify(askGemini_(input));
+  return withLock_('calendar', () => {
+    // 送り直しが最初の処理と重なることがある。先に読み取れたほうの内容にそろえる。
+    const settled = cache.get(requestId) || parsed;
+    cache.put(requestId, settled, RESULT_CACHE_SECONDS);
+    const { transcript, events } = JSON.parse(settled);
+    if (events.length === 0) fail('no_event');
+    const saved = events.map((event, index) => ({ id: makeEventId(requestId, index), ...event }));
+    insertEvents_(saved.map((event) => toCalendarEvent(event, event.id)));
+    return { ok: true, transcript, events: saved };
+  });
+}
+
+function undo_({ id }) {
+  if (!isOwnEventId(id)) fail('bad_request');
+  const calendarId = readCalendarId_();
+  if (!calendarId) return { ok: true };
+  try {
+    Calendar.Events.remove(calendarId, id);
+  } catch (error) {
+    if (![404, 410].includes(statusOf_(error))) fail('calendar');
+  }
+  return { ok: true };
+}
+
+function askGemini_(input) {
+  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm");
+  const options = {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') },
+    payload: JSON.stringify(buildRequest(input, now)),
+    muteHttpExceptions: true,
+  };
+  for (const model of MODELS) {
+    const response = UrlFetchApp.fetch(modelUrl(model), options);
+    const status = response.getResponseCode();
+    if (status === 200) return parseResponse(JSON.parse(response.getContentText()), now);
+    if (status !== 429 && status !== 503) fail('upstream');
+  }
+  return fail('quota');
+}
+
+function insertEvents_(resources) {
+  try {
+    const existing = readCalendarId_();
+    if (existing && insertInto_(existing, resources)) return;
+    // 初めて使うときか、持ち主がカレンダーごと消したとき。先頭から入れ直す。
+    if (!insertInto_(createCalendar_(), resources)) fail('calendar');
+  } catch (error) {
+    fail('calendar');
+  }
+}
+
+// カレンダーがもう無ければ false を返す。
+function insertInto_(calendarId, resources) {
+  for (const resource of resources) {
+    try {
+      Calendar.Events.insert(resource, calendarId);
+    } catch (error) {
+      const status = statusOf_(error);
+      if (status === 404) return false;
+      // 同じ id がすでにあるのは、前に送った分が入っているとき。
+      if (status !== 409) throw error;
+    }
+  }
+  return true;
+}
+
+function readCalendarId_() {
+  return PropertiesService.getScriptProperties().getProperty('CALENDAR_ID');
+}
+
+function createCalendar_() {
+  const { id } = Calendar.Calendars.insert({ summary: CALENDAR_NAME, timeZone: 'Asia/Tokyo' });
+  PropertiesService.getScriptProperties().setProperty('CALENDAR_ID', id);
+  return id;
+}
+
+function statusOf_(error) {
+  return error && error.details && error.details.code;
+}
+
+function withLock_(busyCode, work) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) fail(busyCode);
+  try {
+    return work();
+  } finally {
+    lock.releaseLock();
+  }
+}

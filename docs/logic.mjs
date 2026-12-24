@@ -1,0 +1,379 @@
+export const SAMPLE_RATE = 16000;
+
+// ---- Registration link ----
+
+const REGISTRATION = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{32,})$/;
+
+/** Accepts the whole link, `#id.key`, or `id.key`. Returns null for anything else. */
+export function parseRegistration(text) {
+  const match = REGISTRATION.exec(text.slice(text.lastIndexOf('#') + 1).trim());
+  return match && { deploymentId: match[1], key: match[2] };
+}
+
+export const formatRegistration = ({ deploymentId, key }) => `${deploymentId}.${key}`;
+
+// ---- Replies from Apps Script ----
+
+const SERVER_ERRORS = ['auth', 'not_ready', 'bad_request', 'no_event', 'quota', 'upstream', 'calendar'];
+const EVENT_ID = /^koe[0-9a-f]{32}[0-9]{2}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+export function isEvent(value) {
+  if (!value || typeof value.title !== 'string' || !EVENT_ID.test(value.id)) return false;
+  const shape = value.allDay ? DAY : MINUTE;
+  return shape.test(value.start) && shape.test(value.end);
+}
+
+export function parseReply(action, reply) {
+  if (reply?.ok === false && SERVER_ERRORS.includes(reply.error)) return { ok: false, error: reply.error };
+  if (reply?.ok !== true) return { ok: false, error: 'unexpected' };
+  if (action !== 'add') return { ok: true };
+  const { transcript, events } = reply;
+  if (typeof transcript !== 'string' || !Array.isArray(events) || !events.every(isEvent)) {
+    return { ok: false, error: 'unexpected' };
+  }
+  return events.length ? { ok: true, transcript, events } : { ok: false, error: 'no_event' };
+}
+
+// ---- Listening ----
+
+const SILENCE_MS = 2000;
+const NO_SPEECH_MS = 8000;
+const LIMIT_MS = 60000;
+const VOICED_MS = 150;
+const FRAME_MS = 50;
+
+const QUIETEST_VOICE = 0.006;
+const FLOOR_START = 0.01;
+const VOICE_OVER_FLOOR = 3;
+const VOICE_UNDER_PEAK = 0.1;
+const DRIFT_MS = 4000;
+
+export const newEar = () => ({
+  totalMs: 0, listenedMs: 0, voicedMs: 0, silentMs: 0,
+  floor: FLOOR_START, peak: 0, heard: false, verdict: null,
+});
+
+/**
+ * Feeds one loudness reading (RMS, 0 to 1) covering the last `elapsedMs`.
+ * `level` is null while the meter is not running, which must not count as silence.
+ * `verdict` turns into 'silence', 'nothing' or 'limit' when it is time to stop.
+ */
+export function hear(ear, level, elapsedMs) {
+  const next = { ...ear, totalMs: ear.totalMs + elapsedMs };
+  if (level !== null) {
+    const drift = 2 ** (elapsedMs / DRIFT_MS);
+    next.floor = Math.min(level, ear.floor * drift);
+    // A floor of exactly zero could never drift up again.
+    next.floor = Math.max(next.floor, 1e-5);
+    next.peak = Math.max(level, ear.peak / drift);
+    const loud = level > Math.max(QUIETEST_VOICE, next.floor * VOICE_OVER_FLOOR, next.peak * VOICE_UNDER_PEAK);
+    next.listenedMs += elapsedMs;
+    next.voicedMs = loud ? ear.voicedMs + elapsedMs : Math.max(0, ear.voicedMs - elapsedMs);
+    next.silentMs = loud ? 0 : ear.silentMs + elapsedMs;
+    next.heard = ear.heard || next.voicedMs >= VOICED_MS;
+  }
+  if (next.totalMs >= LIMIT_MS) next.verdict = 'limit';
+  else if (next.heard && next.silentMs >= SILENCE_MS) next.verdict = 'silence';
+  else if (!next.heard && next.listenedMs >= NO_SPEECH_MS) next.verdict = 'nothing';
+  return next;
+}
+
+export function loudness(samples) {
+  let sum = 0;
+  let squares = 0;
+  for (const sample of samples) {
+    sum += sample;
+    squares += sample * sample;
+  }
+  const mean = sum / samples.length;
+  return Math.sqrt(Math.max(0, squares / samples.length - mean * mean));
+}
+
+export function hasSpeech(samples, sampleRate) {
+  const frame = Math.round((sampleRate * FRAME_MS) / 1000);
+  let ear = newEar();
+  for (let at = 0; at + frame <= samples.length && !ear.heard; at += frame) {
+    ear = hear(ear, loudness(samples.subarray(at, at + frame)), FRAME_MS);
+  }
+  return ear.heard;
+}
+
+// ---- Sound file ----
+
+export function mixToMono(channels) {
+  if (channels.length === 1) return channels[0];
+  return channels[0].map((_, i) => channels.reduce((sum, channel) => sum + channel[i], 0) / channels.length);
+}
+
+export function encodeWav(samples, sampleRate) {
+  const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+  const text = (at, value) => [...value].forEach((char, i) => view.setUint8(at + i, char.charCodeAt(0)));
+  text(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+  samples.forEach((sample, i) => {
+    const clamped = Math.max(-1, Math.min(1, sample));
+    view.setInt16(44 + i * 2, Math.round(clamped * (clamped < 0 ? 0x8000 : 0x7fff)), true);
+  });
+  return new Uint8Array(view.buffer);
+}
+
+export function toBase64(bytes) {
+  let binary = '';
+  // One call with every byte as an argument overflows the stack.
+  for (let at = 0; at < bytes.length; at += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+  }
+  return btoa(binary);
+}
+
+// ---- Level ring ----
+
+// The ring shows the last two seconds, so it goes flat exactly when recording is about to stop.
+const RING_SIDE = SILENCE_MS / FRAME_MS;
+
+export const quietRing = () => new Array(RING_SIDE).fill(0);
+
+export const pushLevel = (levels, level) => [level, ...levels.slice(0, RING_SIDE - 1)];
+
+/** SVG path for a 200 by 200 box. The newest level is at the top and travels down both sides. */
+export function ringPath(levels) {
+  return levels.flatMap((level, i) => {
+    const decibels = 20 * Math.log10(Math.max(level, 1e-5));
+    const reach = 80 + 2 + 16 * Math.max(0, Math.min(1, (decibels + 46) / 34));
+    const angle = ((i + 0.5) / levels.length) * Math.PI;
+    return [angle, -angle].map((turn) => {
+      const x = Math.sin(turn);
+      const y = -Math.cos(turn);
+      const point = (radius) => `${(100 + x * radius).toFixed(1)} ${(100 + y * radius).toFixed(1)}`;
+      return `M${point(80)}L${point(reach)}`;
+    });
+  }).join('');
+}
+
+// ---- Dates ----
+
+const WEEKDAYS = '日月火水木金土';
+const JAPAN_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+export const todayInJapan = (now) => new Date(now.getTime() + JAPAN_OFFSET_MS).toISOString().slice(0, 10);
+
+/** Reads `YYYY-MM-DD` with or without `THH:MM`, never through the device's time zone. */
+function parts(stamp) {
+  const [year, month, date, hour, minute] = stamp.split(/[-T:]/).map(Number);
+  const dayNumber = Date.UTC(year, month - 1, date) / 86400000;
+  const weekday = WEEKDAYS[new Date(dayNumber * 86400000).getUTCDay()];
+  return { year, month, date, weekday, dayNumber, clock: `${hour}:${String(minute).padStart(2, '0')}` };
+}
+
+export function describeDay(stamp) {
+  const { month, date, weekday } = parts(stamp);
+  const ink = { 土: 'sat', 日: 'sun' }[weekday] ?? 'weekday';
+  return { month: `${month}月`, date: String(date), weekday: `${weekday}曜`, ink };
+}
+
+const longDate = (day, from) =>
+  `${day.year === from.year ? '' : `${day.year}年`}${day.month}月${day.date}日(${day.weekday})`;
+
+/** `2027年1月4日(月) 15:00〜16:00`. The year is left out when it is this year. */
+export function describeWhen({ start, end, allDay }, today) {
+  const from = parts(start);
+  const to = parts(end);
+  const nights = to.dayNumber - from.dayNumber;
+  const first = longDate(from, parts(today));
+  if (allDay) return nights > 0 ? `${first}〜${longDate(to, from)} 終日` : `${first} 終日`;
+  if (nights === 0) return `${first} ${from.clock}〜${to.clock}`;
+  if (nights === 1) return `${first} ${from.clock}〜翌${to.clock}`;
+  return `${first} ${from.clock}〜${longDate(to, from)} ${to.clock}`;
+}
+
+export const formatElapsed = (ms) =>
+  `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+
+// ---- Messages ----
+
+/** `resend` offers the same request again. `type` opens the text box. */
+export const ERRORS = {
+  not_ready: {
+    title: '受け取る側の準備がまだです',
+    detail: 'PCで最初の設定を終えてから、「もう一度送る」を押してください。',
+    resend: true,
+  },
+  bad_request: {
+    title: 'うまく受け取れませんでした',
+    detail: 'もう一度話すか、文字で入れてください。',
+    type: true,
+  },
+  no_event: {
+    title: '予定が見つかりませんでした',
+    detail: '「あさって15時に歯医者」のように、日にちと用事を入れて話してください。',
+  },
+  quota: {
+    title: '使える回数の上限になりました',
+    detail: '1分ほど待って「もう一度送る」を押してください。だめなら、明日また使えます。',
+    resend: true,
+  },
+  upstream: {
+    title: '聞き取りがうまくいきませんでした',
+    detail: '少し待って「もう一度送る」を押してください。話した内容は残っています。',
+    resend: true,
+  },
+  calendar: {
+    title: 'カレンダーに入れられませんでした',
+    detail: '少し待って「もう一度送る」を押してください。二重には入りません。',
+    resend: true,
+  },
+  network: {
+    title: 'つながりませんでした',
+    detail: '電波を確かめて「もう一度送る」を押してください。二重には入りません。何度もだめなら、登録リンクが古いかもしれません。',
+    resend: true,
+  },
+  timeout: {
+    title: '返事が来ませんでした',
+    detail: '予定は入ったかもしれません。「もう一度送る」で確かめられます。二重には入りません。',
+    resend: true,
+  },
+  unexpected: {
+    title: '返事を読み取れませんでした',
+    detail: '「もう一度送る」を押してください。二重には入りません。何度もだめなら、登録リンクが古いかもしれません。',
+    resend: true,
+  },
+  silent: {
+    title: '声が聞こえませんでした',
+    detail: '何も送っていません。ボタンを押して、もう一度話してください。',
+  },
+  mic_denied: {
+    title: 'マイクが使えません',
+    detail: 'ブラウザの設定で、このページのマイクを「許可」にしてください。文字でも入れられます。',
+    type: true,
+  },
+  mic_missing: {
+    title: 'マイクが見つかりません',
+    detail: 'マイクをつないでもう一度押すか、文字で入れてください。',
+    type: true,
+  },
+  mic_busy: {
+    title: 'マイクを使えませんでした',
+    detail: '通話や録音中のアプリを閉じてもう一度押すか、文字で入れてください。',
+    type: true,
+  },
+  mic_unsupported: {
+    title: 'このブラウザでは録音できません',
+    detail: 'SafariかChromeの新しい版で開くか、文字で入れてください。',
+    type: true,
+  },
+  bad_recording: {
+    title: '録音を読み取れませんでした',
+    detail: '何も送っていません。もう一度話すか、文字で入れてください。',
+    type: true,
+  },
+};
+
+export const SETUP_REASONS = {
+  first: {
+    title: 'この端末を登録します',
+    detail: '最初の設定で作った登録リンクを、下の欄に貼り付けてください。登録は1回だけです。',
+  },
+  auth: {
+    title: '登録し直してください',
+    detail: 'この端末の鍵が合いませんでした。最新の登録リンクを、下の欄に貼り付けてください。',
+  },
+  bad_link: {
+    title: '登録リンクが途中で切れています',
+    detail: 'リンクの最初から最後までをコピーして、下の欄に貼り付けてください。',
+  },
+  cleared: {
+    title: '登録を消しました',
+    detail: 'また使うときは、登録リンクを下の欄に貼り付けてください。',
+  },
+  replace: {
+    title: '別の登録に切り替えますか',
+    detail: 'この端末はもう登録されています。いま開いたリンクが自分で用意したものなら、切り替えてください。心当たりがなければ、いまのまま使ってください。',
+  },
+};
+
+export function statusOf(state) {
+  switch (state.name) {
+    case 'recording':
+      if (state.step === 'opening') {
+        return { title: 'マイクを準備しています', detail: '確認が出たら「許可」を押してください。' };
+      }
+      if (state.step === 'listening') {
+        return { title: '聞いています', detail: '話し終わると、自動で送ります。' };
+      }
+      return SENDING;
+    case 'sending':
+      return SENDING;
+    case 'done':
+      return { title: `${state.ids.length}件の予定を入れました`, detail: '違っていたら「取り消す」を押してください。' };
+    case 'error':
+      return ERRORS[state.code];
+    default:
+      return {
+        title: state.notice === 'registered' ? '登録しました。予定を話してください' : '押して、予定を話してください',
+        detail: '話し終わると、そのままカレンダーに入ります。',
+      };
+  }
+}
+
+const SENDING = { title: 'カレンダーに入れています', detail: '数秒から十数秒かかります。' };
+
+// ---- Screen states ----
+//
+// setup     { reason, candidate }   candidate is the new registration when reason is 'replace'
+// idle      { notice }
+// recording { step }                'opening', 'listening' or 'closing'
+// sending   { request }             { requestId, audio } or { requestId, text }
+// done      { transcript, ids }
+// error     { code, request }       request is null when sending again would not help
+
+const setup = (_, { reason, candidate = null }) => ({ name: 'setup', reason, candidate });
+const idle = (notice) => () => ({ name: 'idle', notice });
+const send = (_, { request }) => ({ name: 'sending', request });
+const step = (name) => () => ({ name: 'recording', step: name });
+
+const waiting = { START: step('opening'), SEND: send, SETUP: setup };
+
+const TRANSITIONS = {
+  setup: { REGISTERED: idle('registered'), KEEP: idle(null), SETUP: setup },
+  idle: waiting,
+  done: waiting,
+  error: {
+    ...waiting,
+    RESEND: (state) => (state.request ? { name: 'sending', request: state.request } : state),
+  },
+  recording: {
+    LISTENING: step('listening'),
+    CLOSING: step('closing'),
+    CANCELLED: idle(null),
+    SEND: send,
+    FAILED: (_, { code }) => ({ name: 'error', code, request: null }),
+  },
+  sending: {
+    ADDED: (_, { transcript, events }) => ({ name: 'done', transcript, ids: events.map((event) => event.id) }),
+    FAILED: ({ request }, { code }) => {
+      if (code === 'auth') return { name: 'setup', reason: 'auth', candidate: null };
+      return { name: 'error', code, request: ERRORS[code].resend ? request : null };
+    },
+  },
+};
+
+export const firstState = (registered) =>
+  registered ? { name: 'idle', notice: null } : { name: 'setup', reason: 'first', candidate: null };
+
+/** An event that means nothing in the current state returns the same state object. */
+export function transition(state, event) {
+  const next = TRANSITIONS[state.name][event.type];
+  return next ? next(state, event) : state;
+}
