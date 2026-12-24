@@ -43,6 +43,7 @@ function startApp({ now = '2026-12-25T10:00:00+09:00' } = {}) {
   };
 
   const evaluate = loadGas(['Core.js', 'Main.js'], {
+    OWNER_KEY_HASH: crypto.createHash('sha256').update(KEY).digest('base64'),
     Date: class extends Date {
       constructor(...args) {
         super(...(args.length ? args : [now]));
@@ -52,7 +53,6 @@ function startApp({ now = '2026-12-25T10:00:00+09:00' } = {}) {
       getScriptProperties: () => ({
         getProperty: (name) => properties.get(name) ?? null,
         setProperty: (name, value) => properties.set(name, String(value)),
-        setProperties: (values) => Object.entries(values).forEach(([name, value]) => properties.set(name, String(value))),
       }),
     },
     CacheService: {

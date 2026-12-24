@@ -297,6 +297,10 @@ export const SETUP_REASONS = {
     title: '登録を消しました',
     detail: 'また使うときは、登録リンクを下の欄に貼り付けてください。',
   },
+  link: {
+    title: 'この端末を登録しますか',
+    detail: '自分で用意したリンクを開いたときだけ、登録してください。心当たりがなければ、このページを閉じてください。',
+  },
   replace: {
     title: '別の登録に切り替えますか',
     detail: 'この端末はもう登録されています。いま開いたリンクが自分で用意したものなら、切り替えてください。心当たりがなければ、いまのまま使ってください。',
@@ -331,7 +335,7 @@ const SENDING = { title: 'カレンダーに入れています', detail: '数秒
 
 // ---- Screen states ----
 //
-// setup     { reason, candidate }   candidate is the new registration when reason is 'replace'
+// setup     { reason, candidate }   candidate is the new registration when reason is 'link' or 'replace'
 // idle      { notice }
 // recording { step }                'opening', 'listening' or 'closing'
 // sending   { request }             { requestId, audio } or { requestId, text }

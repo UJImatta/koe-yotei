@@ -216,10 +216,16 @@
         "allDay": false
       }
     ],
-    "actual": null,
-    "pass": false,
-    "titlesMatched": 0,
-    "error": "答えの形が崩れています (invalid time)"
+    "actual": [
+      {
+        "title": "荷物の受け取り",
+        "start": "2026-12-25T18:00",
+        "end": "2026-12-25T19:00",
+        "allDay": false
+      }
+    ],
+    "pass": true,
+    "titlesMatched": 1
   },
   {
     "id": 10,

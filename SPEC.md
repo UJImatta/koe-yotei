@@ -40,7 +40,7 @@
 
 | action | 送るもの | 返るもの |
 |---|---|---|
-| `setup` | `key`, `gemini` | `{ok:true}`。未設定のときだけ通る |
+| `setup` | `key`, `gemini` | `{ok:true}`。Gemini の鍵を保存する |
 | `add` | `key`, `requestId`(16進32文字), `audio:{mime,data}` か `text` | `{ok:true, transcript, events:[{id,title,start,end,allDay}]}` |
 | `undo` | `key`, `id` | `{ok:true}`。もう無い予定でも `ok` |
 
@@ -49,7 +49,12 @@
 - 予定の id は `koe` + requestId + 番号2桁。同じ requestId を送り直しても予定は増えない。
 - `undo` はこの形の id しか受け付けない。
 
+## 持ち主の確認
+
+どの action も、`key` の SHA-256 が `gas/Owner.js` の `OWNER_KEY_HASH` と合わなければ `auth` で断る。
+`gas/Owner.js` は `tools/owner.mjs` が作り、リポジトリには入れない。鍵そのものは Apps Script にも置かない。
+
 ## 端末の登録
 
-登録リンクは `https://<Pages>/#<デプロイID>.<key>`。画面はこれを端末に保存し、URL から消す。
+登録リンクは `https://<Pages>/#<デプロイID>.<key>`。画面はこれを URL から消し、確認のボタンが押されたら端末に保存する。
 iPhone のホーム画面のアプリは Safari と保存場所が別なので、同じリンクを貼り付ける欄も用意する。

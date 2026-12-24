@@ -5,7 +5,7 @@ const LOCK_WAIT_MS = 20 * 1000;
 // 持ち主がエディタから1回だけ実行し、2つの権限を許可する。
 function authorize() {
   ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
-  withLock_('calendar', () => readCalendarId_() || createCalendar_());
+  withLock_(() => readCalendarId_() || createCalendar_());
 }
 
 function doGet() {
@@ -25,27 +25,21 @@ function respond_(body) {
 }
 
 function handle_(body) {
-  if (body.action === 'setup') return setup_(body);
   checkKey_(body.key);
+  if (body.action === 'setup') return setup_(body);
   if (body.action === 'add') return add_(body);
   if (body.action === 'undo') return undo_(body);
   return fail('bad_request');
 }
 
 function setup_(body) {
-  return withLock_('not_ready', () => {
-    const properties = PropertiesService.getScriptProperties();
-    if (properties.getProperty('KEY_HASH')) fail('auth');
-    const { key, gemini } = readSetupRequest(body);
-    properties.setProperties({ KEY_HASH: hash_(key), GEMINI_KEY: gemini });
-    return { ok: true };
-  });
+  PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', readGeminiKey(body));
+  return { ok: true };
 }
 
+// OWNER_KEY_HASH は、リポジトリに入れない Owner.js にある。
 function checkKey_(key) {
-  const expected = PropertiesService.getScriptProperties().getProperty('KEY_HASH');
-  if (!expected) fail('not_ready');
-  if (typeof key !== 'string' || hash_(key) !== expected) fail('auth');
+  if (typeof key !== 'string' || hash_(key) !== OWNER_KEY_HASH) fail('auth');
 }
 
 function hash_(text) {
@@ -58,7 +52,7 @@ function add_(body) {
   const { requestId, input } = readAddRequest(body);
   const cache = CacheService.getScriptCache();
   const parsed = cache.get(requestId) || JSON.stringify(askGemini_(input));
-  return withLock_('calendar', () => {
+  return withLock_(() => {
     // 送り直しが最初の処理と重なることがある。先に読み取れたほうの内容にそろえる。
     const settled = cache.get(requestId) || parsed;
     cache.put(requestId, settled, RESULT_CACHE_SECONDS);
@@ -83,11 +77,13 @@ function undo_({ id }) {
 }
 
 function askGemini_(input) {
+  const geminiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY');
+  if (!geminiKey) fail('not_ready');
   const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm");
   const options = {
     method: 'post',
     contentType: 'application/json',
-    headers: { 'x-goog-api-key': PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') },
+    headers: { 'x-goog-api-key': geminiKey },
     payload: JSON.stringify(buildRequest(input, now)),
     muteHttpExceptions: true,
   };
@@ -140,9 +136,9 @@ function statusOf_(error) {
   return error && error.details && error.details.code;
 }
 
-function withLock_(busyCode, work) {
+function withLock_(work) {
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(LOCK_WAIT_MS)) fail(busyCode);
+  if (!lock.tryLock(LOCK_WAIT_MS)) fail('calendar');
   try {
     return work();
   } finally {

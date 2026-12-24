@@ -192,8 +192,10 @@ function renderSetup(previous) {
   const { title, detail } = SETUP_REASONS[state.reason];
   $('setup-title').textContent = title;
   $('setup-detail').textContent = detail;
-  $('setup-form').hidden = state.reason === 'replace';
-  $('setup-replace').hidden = state.reason !== 'replace';
+  $('setup-form').hidden = state.candidate !== null;
+  $('setup-replace').hidden = state.candidate === null;
+  $('replace').textContent = state.reason === 'link' ? 'この端末を登録する' : '新しい登録に切り替える';
+  $('keep').hidden = state.reason === 'link';
   $('setup-error').textContent = '';
   if (previous) $('setup-title').focus();
 }
@@ -283,7 +285,7 @@ $('settings').addEventListener('close', () => {
   dispatch({ type: 'SETUP', reason: 'cleared' });
 });
 
-/** A link that anyone could send must not silently move this device to another script. */
+/** A link that anyone could send must not silently point this device at another script. */
 function takeLink() {
   const link = location.hash;
   if (link.length < 2) return;
@@ -292,7 +294,7 @@ function takeLink() {
   if (!found) {
     if (!registration) dispatch({ type: 'SETUP', reason: 'bad_link' });
   } else if (!registration) {
-    register(found);
+    dispatch({ type: 'SETUP', reason: 'link', candidate: found });
   } else if (formatRegistration(found) !== formatRegistration(registration)) {
     dispatch({ type: 'SETUP', reason: 'replace', candidate: found });
   }

@@ -104,20 +104,22 @@ test('設定する前は not_ready になる', () => {
   assertUntouched(app);
 });
 
-test('設定は1回だけ通り、あとから鍵を変えられない', () => {
-  const app = readyApp();
+test('持ち主の鍵がなければ、最初の設定もできない', () => {
+  const app = startApp();
+  app.geminiReplies = [oneEvent];
   const newKey = 'n'.repeat(40);
   assert.deepEqual(app.setup(newKey), { ok: false, error: 'auth' });
-  assert.deepEqual(app.setup(), { ok: false, error: 'auth' });
+  assert.equal(app.storedProperties(), '');
+  assert.deepEqual(app.setup(), { ok: true });
+  assert.deepEqual(app.setup(), { ok: true });
   assert.deepEqual(app.post(add({ key: newKey })), { ok: false, error: 'auth' });
   assert.equal(app.post(add()).ok, true);
 });
 
-test('短い鍵や Gemini の鍵が無い設定は断り、設定は済んだことにならない', () => {
+test('Gemini の鍵が無い設定は断り、設定は済んだことにならない', () => {
   const app = startApp();
-  assert.deepEqual(app.setup('k'.repeat(31)), { ok: false, error: 'bad_request' });
   assert.deepEqual(app.post({ action: 'setup', key: KEY }), { ok: false, error: 'bad_request' });
-  assert.deepEqual(app.setup(), { ok: true });
+  assert.deepEqual(app.post(add()), { ok: false, error: 'not_ready' });
 });
 
 test('鍵そのものは保存しない', () => {
@@ -310,7 +312,7 @@ test('どの返事にも、鍵や内部のエラーの文は出ない', () => {
   app.post({ action: 'undo', key: KEY, id: eventId(0) });
   app.calendarFault = null;
   app.post(add());
-  app.setup();
+  app.setup('w'.repeat(40));
   app.post(add({ key: 'x'.repeat(40) }));
   assert.deepEqual(app.get(), { ok: true });
   assert.deepEqual(

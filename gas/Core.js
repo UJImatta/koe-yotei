@@ -4,8 +4,6 @@ const MAX_EVENTS = 10;
 const MAX_TITLE_LENGTH = 200;
 const MAX_TEXT_LENGTH = 500;
 const MAX_AUDIO_BASE64_LENGTH = 3 * 1024 * 1024;
-const MIN_KEY_LENGTH = 32;
-const MAX_KEY_LENGTH = 256;
 
 const HOUR = 60;
 const HALF_DAY = 12 * HOUR;
@@ -56,10 +54,9 @@ function readBody(text) {
   return body;
 }
 
-function readSetupRequest({ key, gemini }) {
-  if (typeof key !== 'string' || key.length < MIN_KEY_LENGTH || key.length > MAX_KEY_LENGTH) fail('bad_request');
+function readGeminiKey({ gemini }) {
   if (typeof gemini !== 'string' || !/^[\x21-\x7e]{20,200}$/.test(gemini)) fail('bad_request');
-  return { key, gemini };
+  return gemini;
 }
 
 function readAddRequest({ requestId, text, audio }) {
@@ -338,9 +335,10 @@ function readClock(time, period) {
     const hour = PERIOD_DEFAULT_HOURS.get(name);
     return hour === undefined ? null : { hour, minute: 0, period: name };
   }
-  const match = /^(\d{1,2}):([0-5]\d)$/.exec(time);
+  // Gemini は「6時」を "6" とだけ返すことがある。
+  const match = /^(\d{1,2})(?::([0-5]\d))?$/.exec(time);
   if (!match || match[1] > 29) throw new Error('invalid time');
-  return { hour: Number(match[1]), minute: Number(match[2]), period: name };
+  return { hour: Number(match[1]), minute: Number(match[2] ?? 0), period: name };
 }
 
 // 言った日の0時から数えた分。深夜は24時を超え、翌日になる。

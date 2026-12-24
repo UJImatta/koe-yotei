@@ -4,5 +4,8 @@
   "type": "commonjs",
   "scripts": {
     "test": "node --test test/"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4"
   }
 }
