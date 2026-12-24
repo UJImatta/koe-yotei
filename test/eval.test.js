@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { geminiAnswer, spoken, GEMINI_KEY } = require('./fake-google.js');
+const { geminiAnswer, geminiText, spoken, GEMINI_KEY } = require('./fake-google.js');
 
 const root = path.join(__dirname, '..');
 
@@ -48,7 +48,7 @@ globalThis.fetch = async (url, { body }) => {
   };
 }
 
-const answer = (time) => geminiAnswer({ transcript: '', events: [spoken('歯医者の予約', { date: '2026-12-26', time })] });
+const answer = (time) => geminiAnswer({ events: [spoken('歯医者の予約', { date: '2026-12-26', time })] });
 const busy = (status) => ({
   status,
   body: { error: { status: 'BUSY', details: [{ '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '0.01s' }] } },
@@ -89,21 +89,21 @@ test('予定が多い答えや足りない答えは、正解にしない', (t) =
   const { run, results } = prepare(t, {
     cases: ['extra', 'missing'].map(dentist),
     replies: {
-      extra: [geminiAnswer({ transcript: '', events: [one, one] })],
-      missing: [geminiAnswer({ transcript: '', events: [] })],
+      extra: [geminiAnswer({ events: [one, one] })],
+      missing: [geminiAnswer({ events: [] })],
     },
   });
   assert.equal(run().status, 0);
   assert.deepEqual(results().map(({ pass }) => pass), [false, false]);
 });
 
-test('音声のフォルダを渡すと、文字の代わりに音声を送る', (t) => {
+test('音声のフォルダを渡すと、正しい文ではなく、聞き取った文字を読み取りに回す', (t) => {
   const { dir, run, results } = prepare(t, {
     cases: ['a1', 'a2'].map(dentist),
-    replies: { 'sound of a1': [answer('3:00')] },
+    replies: { 'sound of a1': [geminiText('あした3時に歯医者')], あした3時に歯医者: [answer('3:00')] },
   });
   fs.writeFileSync(path.join(dir, 'a1.wav'), 'sound of a1');
-  assert.deepEqual(run('--audio', dir).requests, ['sound of a1']);
+  assert.deepEqual(run('--audio', dir).requests, ['sound of a1', 'あした3時に歯医者']);
   assert.deepEqual(results('results-dev-audio.json').map(({ pass }) => pass), [true, null]);
 });
 

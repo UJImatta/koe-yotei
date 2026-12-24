@@ -14,9 +14,12 @@ const MAX_ATTEMPTS = 5;
 const REQUEST_TIMEOUT_MS = 120_000;
 const LONGEST_WAIT_MS = 120_000;
 
-const { MODELS, modelUrl, buildRequest, parseResponse } = loadGas(['Core.js'])(
-  '({ MODELS, modelUrl, buildRequest, parseResponse })',
-);
+const { HEARING_MODELS, READING_MODELS, modelUrl, buildHearingRequest, buildReadingRequest, parseHearing, parseReading } =
+  loadGas(['Core.js'])(
+    '({ HEARING_MODELS, READING_MODELS, modelUrl, buildHearingRequest, buildReadingRequest, parseHearing, parseReading })',
+  );
+// 無料枠の1分あたりの回数は、上位の Flash が軽いモデルの半分もない。
+const HEAVY_MODEL_PACE = 0.35;
 
 class NoAnswer extends Error {}
 class ModelBusy extends NoAnswer {}
@@ -70,11 +73,16 @@ function createPacer(rpm) {
 }
 
 function createGemini({ key, rpm }) {
-  const pacer = createPacer(rpm);
+  const pacers = new Map();
+  const pacerOf = (model) => {
+    if (!pacers.has(model)) pacers.set(model, createPacer(model.includes('lite') ? rpm : rpm * HEAVY_MODEL_PACE));
+    return pacers.get(model);
+  };
   const usedUp = new Map();
 
   async function askModel(model, body) {
     let reason;
+    const pacer = pacerOf(model);
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       if (!usedUp.has(model)) await pacer.turn();
       if (usedUp.has(model)) throw new ModelBusy(usedUp.get(model));
@@ -114,12 +122,13 @@ function createGemini({ key, rpm }) {
     throw new ModelBusy(reason);
   }
 
-  return async function ask(body) {
-    const cached = MODELS.map((model) => ({ model, file: cacheFile(model, body) })).find(({ file }) => fs.existsSync(file));
+  return async function ask(models, request) {
+    const body = JSON.stringify(request);
+    const cached = models.map((model) => ({ model, file: cacheFile(model, body) })).find(({ file }) => fs.existsSync(file));
     if (cached) return { model: cached.model, payload: JSON.parse(fs.readFileSync(cached.file, 'utf8')) };
 
     const reasons = [];
-    for (const model of MODELS) {
+    for (const model of models) {
       try {
         const payload = await askModel(model, body);
         saveJson(cacheFile(model, body), payload);
@@ -166,11 +175,10 @@ function saveJson(file, value) {
   fs.renameSync(`${file}.tmp`, file);
 }
 
-function readInput({ id, say }, audioDir) {
-  if (!audioDir) return { text: say };
+function readAudio(id, audioDir) {
   const file = path.join(audioDir, `${id}.wav`);
   if (!fs.existsSync(file)) throw new NoAnswer(`音声がありません: ${id}.wav`);
-  return { audio: { mime: 'audio/wav', data: fs.readFileSync(file).toString('base64') } };
+  return { mime: 'audio/wav', data: fs.readFileSync(file).toString('base64') };
 }
 
 function slot({ start, end, allDay }) {
@@ -192,17 +200,22 @@ function countTitles(expected, actual) {
 
 async function runCase(testCase, { ask, audioDir }) {
   const { id, now, say, events: expected } = testCase;
-  const row = { id, now, say, model: null, expected, actual: null, pass: null, titlesMatched: 0 };
+  const row = { id, now, say, heardBy: null, heard: null, model: null, expected, actual: null, pass: null, titlesMatched: 0 };
   let answer;
   try {
-    answer = await ask(JSON.stringify(buildRequest(readInput(testCase, audioDir), now)));
+    if (audioDir) {
+      const hearing = await ask(HEARING_MODELS, buildHearingRequest(readAudio(id, audioDir)));
+      row.heardBy = hearing.model;
+      row.heard = parseHearing(hearing.payload);
+    }
+    answer = await ask(READING_MODELS, buildReadingRequest(row.heard ?? say, now));
   } catch (error) {
     if (!(error instanceof NoAnswer)) throw error;
     return { ...row, error: error.message };
   }
   row.model = answer.model;
   try {
-    row.actual = parseResponse(answer.payload, now).events;
+    row.actual = parseReading(answer.payload, now);
   } catch (error) {
     return { ...row, pass: false, error: `答えの形が崩れています (${error.message})` };
   }
@@ -213,6 +226,7 @@ function report(rows, resultFile) {
   const show = (events) => (events ?? []).map(({ title, start, end }) => `${title} ${start}〜${end}`).join(' | ') || 'なし';
   for (const row of rows.filter(({ pass }) => pass !== true)) {
     console.log(`\n${row.pass === null ? '未実施' : '不正解'} ${row.id}: ${row.say} (今 ${row.now})`);
+    if (row.heard) console.log(`  聞き取り: ${row.heard}`);
     if (row.error) console.log(`  理由: ${row.error}`);
     if (row.pass === false) console.log(`  正解: ${show(row.expected)}\n  答え: ${show(row.actual)}`);
   }
@@ -226,9 +240,11 @@ function report(rows, resultFile) {
 
   console.log(`\n日時の正解: ${rows.length}件中 ${passed}件 (不正解 ${failed}件、未実施 ${notRun}件)`);
   console.log(`予定の名前: 答えが返った${titles}予定のうち、日時も名前も合ったもの ${titlesMatched}予定`);
-  for (const model of MODELS) {
-    const used = rows.filter((row) => row.model === model);
-    if (used.length) console.log(`${model}: ${used.length}件中 ${used.filter(({ pass }) => pass).length}件正解`);
+  for (const [role, field] of [['聞き取り', 'heardBy'], ['読み取り', 'model']]) {
+    for (const model of new Set(rows.map((row) => row[field]).filter(Boolean))) {
+      const used = rows.filter((row) => row[field] === model);
+      console.log(`${role} ${model}: ${used.length}件中 ${used.filter(({ pass }) => pass).length}件正解`);
+    }
   }
   if (notRun) console.log(`未実施の${notRun}件は、APIの失敗などで答えがなく、正解に数えていません。もう一度実行すると続きから始めます。`);
   console.log(`結果: ${path.relative(process.cwd(), resultFile)}`);

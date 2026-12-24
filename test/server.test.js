@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startApp, geminiAnswer, spoken, KEY, GEMINI_KEY, SECRET_DETAIL } = require('./fake-google.js');
+const { startApp, geminiAnswer, geminiText, spoken, KEY, GEMINI_KEY, SECRET_DETAIL } = require('./fake-google.js');
 
 const REQUEST_ID = '0123456789abcdef0123456789abcdef';
 const OTHER_ID = 'f'.repeat(32);
@@ -10,8 +10,8 @@ const add = (fields) => ({ action: 'add', key: KEY, requestId: REQUEST_ID, text:
 const dentist = spoken('歯医者', { date: '2026-12-26', time: '15:00' });
 const trip = spoken('旅行', { date: '2026-12-28', endDate: '2026-12-30' });
 const party = spoken('忘年会', { date: '2026-12-29', time: '7:00', period: '夜' });
-const threeEvents = geminiAnswer({ transcript: '話した内容', events: [dentist, trip, party] });
-const oneEvent = geminiAnswer({ transcript: '明日の15時に歯医者', events: [dentist] });
+const threeEvents = geminiAnswer({ events: [dentist, trip, party] });
+const oneEvent = geminiAnswer({ events: [dentist] });
 
 function readyApp(...replies) {
   const app = startApp();
@@ -29,7 +29,7 @@ test('話した予定が、専用のカレンダーに入る', () => {
   const app = readyApp(threeEvents);
   assert.deepEqual(app.post(add()), {
     ok: true,
-    transcript: '話した内容',
+    transcript: '明日の15時に歯医者',
     events: [
       { id: eventId(0), title: '歯医者', start: '2026-12-26T15:00', end: '2026-12-26T16:00', allDay: false },
       { id: eventId(1), title: '旅行', start: '2026-12-28', end: '2026-12-30', allDay: true },
@@ -62,7 +62,6 @@ test('話した予定が、専用のカレンダーに入る', () => {
 test('日をまたぐ予定と年末の終日も、正しい日付で入る', () => {
   const app = readyApp(
     geminiAnswer({
-      transcript: '',
       events: [
         spoken('夜勤', { date: '2026-12-31', time: '11:00', period: '夜', endTime: '1:00' }),
         spoken('休み', { date: '2026-12-31' }),
@@ -76,16 +75,30 @@ test('日をまたぐ予定と年末の終日も、正しい日付で入る', ()
   assert.deepEqual([holiday.start, holiday.end], [{ date: '2026-12-31' }, { date: '2027-01-01' }]);
 });
 
-test('音声は中身を変えずに Gemini へ送り、鍵は URL に入れない', () => {
-  const app = readyApp();
+test('音声は、聞き取った文字を読み取りに回し、鍵は URL に入れない', () => {
+  const app = readyApp(geminiText(' 明日の15時に歯医者\n'), oneEvent);
   const audio = { mime: 'audio/mp4;codecs=mp4a.40.2', data: 'QUJDRA==' };
-  assert.equal(app.post(add({ text: undefined, audio })).ok, true);
-  const [{ url, headers, payload }] = app.geminiCalls;
-  assert.equal(headers['x-goog-api-key'], GEMINI_KEY);
-  assert.ok(!url.includes(GEMINI_KEY));
-  assert.deepEqual(JSON.parse(payload).contents, [
-    { role: 'user', parts: [{ inlineData: { mimeType: 'audio/m4a', data: 'QUJDRA==' } }] },
+  const reply = app.post(add({ text: undefined, audio }));
+  assert.equal(reply.transcript, '明日の15時に歯医者');
+  assert.equal(reply.events.length, 1);
+  assert.deepEqual(app.geminiCalls.map(({ payload }) => JSON.parse(payload).contents[0].parts), [
+    [{ inlineData: { mimeType: 'audio/m4a', data: 'QUJDRA==' } }],
+    [{ text: '明日の15時に歯医者' }],
   ]);
+  for (const { url, headers } of app.geminiCalls) {
+    assert.equal(headers['x-goog-api-key'], GEMINI_KEY);
+    assert.ok(!url.includes(GEMINI_KEY));
+  }
+});
+
+test('声の入っていない録音は no_event になり、読み取りに回さない', () => {
+  for (const silent of [geminiText(' '), { status: 200, body: { candidates: [{ finishReason: 'STOP' }] } }]) {
+    const app = readyApp(silent);
+    const audio = { mime: 'audio/wav', data: 'QUJD' };
+    assert.deepEqual(app.post(add({ text: undefined, audio })), { ok: false, error: 'no_event' });
+    assert.equal(app.geminiCalls.length, 1);
+    assert.deepEqual(app.calendarCalls, []);
+  }
 });
 
 test('鍵が違う、または無いときは、Gemini にもカレンダーにも触れない', () => {
@@ -128,7 +141,7 @@ test('鍵そのものは保存しない', () => {
 });
 
 test('同じ requestId を送り直しても、予定は増えず、同じ返事になる', () => {
-  const different = geminiAnswer({ transcript: '別の内容', events: [party, dentist, trip] });
+  const different = geminiAnswer({ events: [party, dentist, trip] });
   const app = readyApp(threeEvents, different);
   const first = app.post(add());
   assert.deepEqual(app.post(add()), first);
@@ -236,15 +249,17 @@ test('形の違う頼みは断り、Gemini にもカレンダーにも触れな�
 });
 
 test('予定が無ければ no_event になり、カレンダーに触れない', () => {
-  const app = readyApp(geminiAnswer({ transcript: 'こんにちは', events: [] }));
+  const app = readyApp(geminiAnswer({ events: [] }));
   assert.deepEqual(app.post(add()), { ok: false, error: 'no_event' });
   assert.deepEqual(app.calendarCalls, []);
 });
 
 test('混んでいるモデルの次を試し、全部だめなら quota になる', () => {
-  const app = readyApp({ status: 429 }, { status: 503 }, oneEvent);
-  assert.equal(app.post(add()).ok, true);
-  assert.equal(new Set(app.geminiCalls.map((call) => call.url)).size, 3);
+  const audio = { mime: 'audio/wav', data: 'QUJD' };
+  const app = readyApp({ status: 404 }, { status: 429 }, geminiText('明日の15時に歯医者'), { status: 503 }, oneEvent);
+  assert.equal(app.post(add({ text: undefined, audio })).ok, true);
+  assert.equal(new Set(app.geminiCalls.slice(0, 3).map((call) => call.url)).size, 3);
+  assert.equal(new Set(app.geminiCalls.slice(3).map((call) => call.url)).size, 2);
 
   const full = readyApp({ status: 429 });
   assert.deepEqual(full.post(add()), { ok: false, error: 'quota' });
@@ -252,17 +267,16 @@ test('混んでいるモデルの次を試し、全部だめなら quota にな�
 });
 
 test('Gemini の失敗と崩れた答えは upstream になり、カレンダーに触れない', () => {
-  const event = (fields) => geminiAnswer({ transcript: '', events: [{ ...dentist, ...fields }] });
+  const event = (fields) => geminiAnswer({ events: [{ ...dentist, ...fields }] });
   const replies = [
     { status: 400, body: { error: { message: SECRET_DETAIL } } },
     { status: 500 },
     { status: 200, body: SECRET_DETAIL },
     { status: 200, body: { promptFeedback: { blockReason: 'SAFETY' } } },
-    { status: 200, body: { candidates: [{ content: { parts: [{ text: '{"transcript":"途中' }] } }] } },
+    { status: 200, body: { candidates: [{ content: { parts: [{ text: '{"events":[' }] } }] } },
     geminiAnswer(null),
-    geminiAnswer({ transcript: 'a' }),
-    geminiAnswer({ transcript: 1, events: [] }),
-    geminiAnswer({ transcript: '', events: [null] }),
+    geminiAnswer({}),
+    geminiAnswer({ events: [null] }),
     event({ title: ' ' }),
     event({ date: '2027-02-29' }),
     event({ date: '明日' }),
@@ -282,7 +296,7 @@ test('Gemini の失敗と崩れた答えは upstream になり、カレンダー
 });
 
 test('予定は一度に10件まで', () => {
-  const app = readyApp(geminiAnswer({ transcript: '', events: Array(12).fill(dentist) }));
+  const app = readyApp(geminiAnswer({ events: Array(12).fill(dentist) }));
   assert.equal(app.post(add()).events.length, 10);
   assert.equal(app.events().length, 10);
 });

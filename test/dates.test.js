@@ -7,8 +7,8 @@ const core = loadGas(['Core.js']);
 const NOW = '2026-12-25T10:00'; // 金曜
 
 function read(fields, now = NOW) {
-  const answer = geminiAnswer({ transcript: '', events: [spoken('予定', fields)] });
-  const [event] = core('parseResponse')(answer.body, now).events;
+  const answer = geminiAnswer({ events: [spoken('予定', fields)] });
+  const [event] = core('parseReading')(answer.body, now);
   return event && [event.start, event.end];
 }
 
@@ -69,7 +69,7 @@ for (const [name, fields, expected, now] of cases) {
 }
 
 function prompt(now) {
-  return core('buildRequest')({ text: 'x' }, now).systemInstruction.parts[0].text;
+  return core('buildReadingRequest')('x', now).systemInstruction.parts[0].text;
 }
 
 test('日付表は、月曜始まりの週と曜日を示す', () => {

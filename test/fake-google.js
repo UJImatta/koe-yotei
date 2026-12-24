@@ -10,7 +10,11 @@ function googleError(code) {
 }
 
 function geminiAnswer(output) {
-  return { status: 200, body: { candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] } }] } };
+  return geminiText(JSON.stringify(output));
+}
+
+function geminiText(text) {
+  return { status: 200, body: { candidates: [{ content: { parts: [{ text }] } }] } };
 }
 
 function spoken(title, fields) {
@@ -128,4 +132,4 @@ function startApp({ now = '2026-12-25T10:00:00+09:00' } = {}) {
   return app;
 }
 
-module.exports = { startApp, geminiAnswer, spoken, KEY, GEMINI_KEY, SECRET_DETAIL };
+module.exports = { startApp, geminiAnswer, geminiText, spoken, KEY, GEMINI_KEY, SECRET_DETAIL };

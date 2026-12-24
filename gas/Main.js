@@ -51,7 +51,7 @@ function hash_(text) {
 function add_(body) {
   const { requestId, input } = readAddRequest(body);
   const cache = CacheService.getScriptCache();
-  const parsed = cache.get(requestId) || JSON.stringify(askGemini_(input));
+  const parsed = cache.get(requestId) || JSON.stringify(understand_(input));
   return withLock_(() => {
     // 送り直しが最初の処理と重なることがある。先に読み取れたほうの内容にそろえる。
     const settled = cache.get(requestId) || parsed;
@@ -76,22 +76,29 @@ function undo_({ id }) {
   return { ok: true };
 }
 
-function askGemini_(input) {
+function understand_({ text, audio }) {
+  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm");
+  const transcript = text ?? parseHearing(askGemini_(HEARING_MODELS, buildHearingRequest(audio)));
+  if (!transcript) return { transcript, events: [] };
+  return { transcript, events: parseReading(askGemini_(READING_MODELS, buildReadingRequest(transcript, now)), now) };
+}
+
+function askGemini_(models, request) {
   const geminiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY');
   if (!geminiKey) fail('not_ready');
-  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm");
   const options = {
     method: 'post',
     contentType: 'application/json',
     headers: { 'x-goog-api-key': geminiKey },
-    payload: JSON.stringify(buildRequest(input, now)),
+    payload: JSON.stringify(request),
     muteHttpExceptions: true,
   };
-  for (const model of MODELS) {
+  for (const model of models) {
     const response = UrlFetchApp.fetch(modelUrl(model), options);
     const status = response.getResponseCode();
-    if (status === 200) return parseResponse(JSON.parse(response.getContentText()), now);
-    if (status !== 429 && status !== 503) fail('upstream');
+    if (status === 200) return JSON.parse(response.getContentText());
+    // 404 は、モデルの提供が終わったとき。
+    if (![404, 429, 503].includes(status)) fail('upstream');
   }
   return fail('quota');
 }
