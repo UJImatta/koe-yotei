@@ -3,6 +3,8 @@
     "id": 1,
     "now": "2026-12-25T10:00",
     "say": "明日の15時に歯医者",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -27,6 +29,8 @@
     "id": 2,
     "now": "2026-12-25T10:00",
     "say": "来週の火曜日、午後3時から打ち合わせ",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -51,6 +55,8 @@
     "id": 3,
     "now": "2026-12-25T10:00",
     "say": "明後日の夜7時から9時まで友達とごはん",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -75,6 +81,8 @@
     "id": 4,
     "now": "2026-12-25T10:00",
     "say": "1月8日の10時半に美容院",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -99,6 +107,8 @@
     "id": 5,
     "now": "2026-12-25T10:00",
     "say": "えっと、明日の3時、あ違う、4時に美容院",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -123,6 +133,8 @@
     "id": 6,
     "now": "2026-12-25T10:00",
     "say": "来週の月曜、じゃなくて水曜の10時に面談",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -147,6 +159,8 @@
     "id": 7,
     "now": "2026-12-25T10:00",
     "say": "28日から30日まで実家に帰省",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -158,7 +172,7 @@
     ],
     "actual": [
       {
-        "title": "実家への帰省",
+        "title": "実家に帰省",
         "start": "2026-12-28",
         "end": "2026-12-30",
         "allDay": true
@@ -171,6 +185,8 @@
     "id": 8,
     "now": "2026-12-25T10:00",
     "say": "明日の10時に病院で、そのあと13時からランチ",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -207,6 +223,8 @@
     "id": 9,
     "now": "2026-12-25T10:00",
     "say": "今日の夕方6時に荷物の受け取り",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -231,6 +249,8 @@
     "id": 10,
     "now": "2026-12-25T10:00",
     "say": "今日の8時から飲み会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -255,6 +275,8 @@
     "id": 11,
     "now": "2026-12-25T10:00",
     "say": "1時間後に電話会議",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -279,6 +301,8 @@
     "id": 12,
     "now": "2026-12-25T10:00",
     "say": "3日後の14時から30分だけ面接の練習",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -303,6 +327,8 @@
     "id": 13,
     "now": "2026-12-25T10:00",
     "say": "大晦日の22時から翌1時まで年越しパーティー",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -327,6 +353,8 @@
     "id": 14,
     "now": "2026-12-25T10:00",
     "say": "元旦に初詣",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -351,6 +379,8 @@
     "id": 15,
     "now": "2026-12-25T10:00",
     "say": "再来週の木曜、13時から16時で研修",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -375,6 +405,8 @@
     "id": 16,
     "now": "2026-12-25T10:00",
     "say": "来週の水曜の9時に健康診断、えー、それから同じ日の18時に忘年会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -411,6 +443,8 @@
     "id": 17,
     "now": "2026-12-25T10:00",
     "say": "明日の11時に鈴木さんと会議、やっぱりそれはなしで、日曜の11時にして",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -422,7 +456,7 @@
     ],
     "actual": [
       {
-        "title": "鈴木さんと会議",
+        "title": "鈴木さんとの会議",
         "start": "2026-12-27T11:00",
         "end": "2026-12-27T12:00",
         "allDay": false
@@ -435,6 +469,8 @@
     "id": 18,
     "now": "2026-12-25T10:00",
     "say": "1月の15日、いや16日か、16日の土曜に引っ越し",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -459,6 +495,8 @@
     "id": 19,
     "now": "2026-12-25T10:00",
     "say": "明日の2時半から歯医者",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -483,6 +521,8 @@
     "id": 20,
     "now": "2026-12-25T10:00",
     "say": "来月の3日、朝9時から11時まで大掃除の手伝い",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -507,6 +547,8 @@
     "id": 21,
     "now": "2027-04-07T08:30",
     "say": "今日の昼12時に同期とランチ",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -531,6 +573,8 @@
     "id": 22,
     "now": "2027-04-07T08:30",
     "say": "金曜の19時から歓迎会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -555,6 +599,8 @@
     "id": 23,
     "now": "2027-04-07T08:30",
     "say": "来週の月曜から水曜まで出張",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -579,6 +625,8 @@
     "id": 24,
     "now": "2027-04-07T08:30",
     "say": "明日の9時から10時半まで朝会、10時半から12時まで設計レビュー",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -615,6 +663,8 @@
     "id": 25,
     "now": "2027-04-07T08:30",
     "say": "15日の14時に銀行の手続き",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -639,6 +689,8 @@
     "id": 26,
     "now": "2027-04-07T08:30",
     "say": "来週の火曜と木曜の18時からジム",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -675,6 +727,8 @@
     "id": 27,
     "now": "2027-04-07T08:30",
     "say": "明日の13時、ごめん、14時から、えっと1時間半で勉強会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -699,6 +753,8 @@
     "id": 28,
     "now": "2027-04-07T08:30",
     "say": "今月の末日に家賃の振り込み",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -723,6 +779,8 @@
     "id": 29,
     "now": "2027-04-07T08:30",
     "say": "5月3日から5日まで京都旅行",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -747,6 +805,8 @@
     "id": 30,
     "now": "2027-04-07T08:30",
     "say": "来週の土曜の午前11時に映画、夜の7時から焼肉",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -783,6 +843,8 @@
     "id": 31,
     "now": "2027-04-07T08:30",
     "say": "明日17時に、あ、明日じゃなくて明後日の17時に荷物の集荷",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -807,6 +869,8 @@
     "id": 32,
     "now": "2027-04-07T08:30",
     "say": "2週間後の水曜の10時に定期検診",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -831,6 +895,8 @@
     "id": 33,
     "now": "2027-04-07T08:30",
     "say": "木曜の会議15時からって言ったけど16時からに変更で",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -855,6 +921,8 @@
     "id": 34,
     "now": "2027-04-07T08:30",
     "say": "あさっての午前中、9時半から45分間オンライン英会話",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -879,6 +947,8 @@
     "id": 35,
     "now": "2027-04-07T08:30",
     "say": "10日の土曜と11日の日曜、どっちも10時から12時までフットサル",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -915,6 +985,8 @@
     "id": 36,
     "now": "2027-04-07T08:30",
     "say": "来週の水曜15時に田中さん訪問、木曜の10時に見積もり会議、金曜の17時に報告会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -963,6 +1035,8 @@
     "id": 37,
     "now": "2027-02-26T15:20",
     "say": "明日の10時に引っ越しの見積もり",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -987,6 +1061,8 @@
     "id": 38,
     "now": "2027-02-26T15:20",
     "say": "来週の月曜の9時から確定申告の相談",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1011,6 +1087,8 @@
     "id": 39,
     "now": "2027-02-26T15:20",
     "say": "明後日の14時からライブ、で、その次の日の8時に朝のミーティング",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1047,6 +1125,8 @@
     "id": 40,
     "now": "2027-02-26T15:20",
     "say": "30分後に薬を受け取りに行く",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1071,6 +1151,8 @@
     "id": 41,
     "now": "2027-02-26T15:20",
     "say": "今日の5時に宅配便",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1095,6 +1177,8 @@
     "id": 42,
     "now": "2027-02-26T15:20",
     "say": "3月の14日、19時からホワイトデーのディナー、あ、やっぱり19時半からで",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1119,6 +1203,8 @@
     "id": 43,
     "now": "2027-02-26T15:20",
     "say": "来月の第2土曜の13時から同窓会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1143,6 +1229,8 @@
     "id": 44,
     "now": "2027-02-26T15:20",
     "say": "明日は10時に床屋、15時に買い物、買い物はやっぱりやめる",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1167,6 +1255,8 @@
     "id": 45,
     "now": "2027-02-26T15:20",
     "say": "再来週の火曜、午後2時から4時まで大学の発表会",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1191,6 +1281,8 @@
     "id": 46,
     "now": "2026-12-31T21:00",
     "say": "明日の10時に初詣",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1215,6 +1307,8 @@
     "id": 47,
     "now": "2026-12-31T21:00",
     "say": "来週の月曜の9時から仕事始めの打ち合わせ",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1239,6 +1333,8 @@
     "id": 48,
     "now": "2026-12-31T21:00",
     "say": "1月2日の12時におばあちゃんの家で新年会、3日の10時から12時は映画",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1275,6 +1371,8 @@
     "id": 49,
     "now": "2026-12-31T21:00",
     "say": "今夜11時半から年越しの配信を見る、えっと終わりは0時半",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
@@ -1286,7 +1384,7 @@
     ],
     "actual": [
       {
-        "title": "年越しの配信を見る",
+        "title": "年越しの配信",
         "start": "2026-12-31T23:30",
         "end": "2027-01-01T00:30",
         "allDay": false
@@ -1299,6 +1397,8 @@
     "id": 50,
     "now": "2026-12-31T21:00",
     "say": "来月の10日、いや違う、来年の2月10日の15時に車検",
+    "heardBy": null,
+    "heard": null,
     "model": "gemini-3.5-flash-lite",
     "expected": [
       {
