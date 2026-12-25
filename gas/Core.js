@@ -178,6 +178,10 @@ function yearOf(day) {
   return Number(formatDate(day).slice(0, 4));
 }
 
+function monthOf(day) {
+  return Number(formatDate(day).slice(5, 7));
+}
+
 // ---- Gemini に送るもの ----
 
 function modelUrl(model) {
@@ -576,18 +580,22 @@ function toDraft(raw, today) {
     lastDay === day,
   );
   const allDay = clock === undefined;
+  const entersNextMonth = (raw.endMonth ?? null) === null && (raw.endDay ?? null) !== null
+    && day !== null && lastDay !== null && monthOf(lastDay) !== monthOf(day);
 
   const start = clock ? minutesIntoDay(clock) : null;
   const end = allDay ? null : read('endTime', () => findEnd(endClock, startFrom(lastDay, day, start), raw.durationMinutes));
+  const endTime = draftTime(end);
+  const endGuessed = !guessed && isEndGuessed(clock, endClock, endTime, lastDay === day);
   return {
     title,
     date: draftDate(day, start),
     time: draftTime(start),
     endDate: draftDate(lastDay, end),
-    endTime: draftTime(end),
+    endTime,
     allDay,
     phrase: typeof raw.phrase === 'string' ? raw.phrase.trim() : '',
-    doubts: guessed ? [...doubts, 'meridiem'] : doubts,
+    doubts: [...doubts, entersNextMonth && 'endUndated', guessed && 'meridiem', endGuessed && 'endMeridiem'].filter(Boolean),
   };
 }
 
@@ -604,7 +612,7 @@ function findDay({ year: printedYear, month, day: date, weekday }, today) {
   if ((month ?? date ?? null) === null) {
     const nextWeek = [1, 2, 3, 4, 5, 6, 7].map((days) => today + days);
     const day = nextWeek.find((each) => weekdayOf(each) === weekday);
-    return day === undefined || yearOf(day) !== (year ?? yearOf(day)) ? null : { day, doubts: [] };
+    return day === undefined || yearOf(day) !== (year ?? yearOf(day)) ? null : { day, doubts: ['undated'] };
   }
 
   const days = matchingDays({ year, month, date }, today);
@@ -614,19 +622,24 @@ function findDay({ year: printedYear, month, day: date, weekday }, today) {
   if (candidates.length === 0) return null;
   const fits = (day) => !weekday || weekdayOf(day) === weekday;
   const day = candidates.find(fits) ?? candidates[0];
-  return { day, doubts: [!fits(day) && 'weekday', day < today && 'past'].filter(Boolean) };
+  return { day, doubts: [(month ?? null) === null && 'undated', !fits(day) && 'weekday', day < today && 'past'].filter(Boolean) };
 }
 
-function findLastDay({ endMonth, endDay, durationDays }, day, today) {
+function findLastDay({ month: printedMonth, endMonth, endDay, durationDays }, day, today) {
   if ((endMonth ?? endDay ?? null) !== null) {
+    const month = endMonth ?? (day === null ? printedMonth : null);
+    if (day === null && (month ?? null) === null) return null;
     const from = day ?? today;
-    return matchingDays({ month: endMonth, date: endDay }, from).find((found) => found >= from) ?? null;
+    const lastDay = matchingDays({ month, date: endDay }, from).find((found) => found >= from) ?? null;
+    // 「3月10日〜3月5日」は読み違い。翌年の3月5日までとは読まない。
+    const isBackwards = day !== null && lastDay !== null && endMonth === monthOf(day) && yearOf(lastDay) !== yearOf(day);
+    return isBackwards ? null : lastDay;
   }
   const extraDays = Math.max(readPrintedCount(durationDays, MAX_PRINTED_DAYS) - 1, 0);
   return day === null ? null : day + extraDays;
 }
 
-// 印字に合う日を古い順に並べる。年が無ければ、うるう日も見つかるように前後4年から探す。
+// 古い順に並べる。年が無ければ、うるう日も見つかるように前後4年から探す。
 function matchingDays({ year, month, date }, around) {
   const days = [];
   for (let y = year ?? yearOf(around) - 4; y <= (year ?? yearOf(around) + 4); y++) {
@@ -667,13 +680,23 @@ function settleClocks(printedStart, printedEnd, sameDay) {
     [clock, endClock] = sameDay ? [endClock, undefined] : [null, endClock];
   }
 
-  const first = clock ?? endClock;
-  const guessed = Boolean(first) && first.period === 'なし' && first.hour >= 1 && first.hour <= 6;
+  const guessed = Boolean(clock) && clock.period === 'なし' && isEarlyHour(clock);
   // どちらかが13時以降の数字なら、24時間の書き方とみなして印字のまま読む。「6:00〜12:00」も、夕方から真夜中とは読まない。
   const endsAtNoon = guessed && endClock?.hour === 12 && ['なし', '昼'].includes(endClock.period);
   const is24Hour = endsAtNoon || [clock, endClock].some((each) => each && each.hour > 12);
   const asWritten = (each) => (is24Hour && each && each.period === 'なし' ? { ...each, period: '午前' } : each);
   return { clock: asWritten(clock), endClock: asWritten(endClock), guessed };
+}
+
+function isEarlyHour({ hour }) {
+  return hour >= 1 && hour <= 6;
+}
+
+// 「午後2時〜4時」のように、同じ日の始まりに午前か午後があれば、終わりも決まる。
+function isEndGuessed(clock, endClock, endTime, sameDay) {
+  if (!endClock || endClock.period !== 'なし' || endTime === null) return false;
+  if (sameDay && clock && clock.period !== 'なし') return false;
+  return isEarlyHour(endClock) || Number(endTime.slice(0, 2)) !== endClock.hour;
 }
 
 // 始まりを、最後の日の0時から数えた分にする。間の日数が分からなければ null。

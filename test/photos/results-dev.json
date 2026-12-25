@@ -142,7 +142,9 @@
         "endTime": "20:00",
         "allDay": false,
         "phrase": "毎週 水曜日 19:00〜20:00",
-        "doubts": []
+        "doubts": [
+          "undated"
+        ]
       }
     ],
     "pass": true,

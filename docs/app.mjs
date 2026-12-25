@@ -1,4 +1,4 @@
-import { MOST, edit, leadOf, newDraft, readyToSave, rowOf } from './drafts.mjs';
+import { MAX_DRAFTS, edit, leadOf, newDraft, readyToSave, rowOf } from './drafts.mjs';
 import {
   SETUP_REASONS, describeDay, describeWhen, firstState, formatElapsed, formatRegistration, isEvent,
   parseRegistration, parseReply, pushLevel, quietRing, ringPath, statusOf, todayInJapan, transition,
@@ -7,7 +7,7 @@ import { shrink } from './photo.mjs';
 import { record } from './recorder.mjs';
 
 const TIMEOUT_MS = 90_000;
-const KEEP = 20;
+const KEEP = MAX_DRAFTS;
 const REGISTRATION = 'koe-yotei.registration';
 const ADDED = 'koe-yotei.added';
 
@@ -272,7 +272,7 @@ function renderList() {
   }
   const mayChange = state.name === 'reviewing';
   $('review-lead').textContent = leadOf(drafts, mayChange);
-  $('review-limit').hidden = drafts.length < MOST;
+  $('review-limit').hidden = drafts.length < MAX_DRAFTS;
   $('draft-list').disabled = !mayChange;
   drafts.forEach((draft, index) => drawRow(rows[index], draft));
 }

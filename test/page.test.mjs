@@ -1,4 +1,3 @@
-// 本物の画面を Chrome で動かす。Apps Script だけを、このファイルの中の偽物に替える。
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -48,7 +47,6 @@ const TWO_AND_A_GAP = [
 ];
 const NAMELESS = timed(null, '2027-01-20', { phrase: '□□□ 1月20日(水) 10:00〜11:30' });
 
-/** Answers like Apps Script does. Every body that arrives is kept in `sent`, as text. */
 const answering = (drafts) => (body) => ({
   read: () => ({ ok: true, drafts }),
   save: () => ({ ok: true, events: body.events.map((event, i) => ({ id: `koe${body.requestId}0${i}`, ...event })) }),

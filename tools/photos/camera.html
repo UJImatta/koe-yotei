@@ -95,7 +95,6 @@ gl.vertexAttribPointer(gl.getAttribLocation(program, 'at'), 2, gl.FLOAT, false, 
 const FOCAL = 1.55;
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
 
-/** Places the paper so that it fills `fill` of the frame, then moves `cut` of its width out of the right side. */
 function place({ yaw, pitch, roll, fill, cut }, half, frame) {
   const [a, b, c] = [yaw, pitch, roll].map((degrees) => (degrees * Math.PI) / 180);
   const turn = ([x, y, z]) => {
@@ -155,7 +154,7 @@ window.shoot = async ({ picture, shot, landscape }) => {
   gl.uniform1i(gl.getUniformLocation(program, 'shadow'), { phone: 1, blind: 2, corner: 3 }[shot.shadow]);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-  // A phone held upright stores the picture on its side and notes the turn in the file.
+  // 縦に持ったスマホは、横向きのまま保存し、回す向きをファイルに書く。
   const file = document.createElement('canvas');
   [file.width, file.height] = [4032, 3024];
   const context = file.getContext('2d');

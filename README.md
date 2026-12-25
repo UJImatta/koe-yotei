@@ -14,7 +14,7 @@
 
 写真は、撮るか、保存済みの画像を選びます。
 
-1. 画面が写真を縮めて描き直し、撮った場所などの情報を落としてから送ります。写真はどこにも保存しません。
+1. 画面が写真を縮めて描き直し、撮った場所などの情報を落としてから送ります。このツールは写真をどこにも保存しません。
 2. Gemini が印刷の日付と時刻を写し、年や午前・午後はプログラムが決めます。
 3. 読み取った予定を一覧に出します。読めなかったところは空のまま赤く出します。
 4. 直したり外したりして「入れる」を押すと、まとめてカレンダーに入ります。押すまでは何も入りません。
@@ -46,5 +46,7 @@ node tools/photos/make.mjs [番号...]      # 架空の紙から写真を作り�
 3. `npx @google/clasp create-script --type standalone --title 声の予定 --rootDir gas` のあと `git checkout gas/appsscript.json`、`npx @google/clasp push --force`、`npx @google/clasp create-deployment`。
 4. Apps Script のエディタで `authorize` を1回実行し、許可する。
 5. `node tools/owner.mjs connect <デプロイID>` のあと、`private/register.html` から端末を登録する。
+
+コードを直したら、`npx @google/clasp push --force` のあと `npx @google/clasp update-deployment <デプロイID>` を実行します。デプロイIDを変えなければ、登録済みの端末はそのまま使えます。画面より先に行います。
 
 端末をなくしたら、2、`clasp push --force`、`clasp update-deployment <デプロイID>`、5 をやり直すと、前の鍵は使えなくなります。

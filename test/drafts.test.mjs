@@ -148,10 +148,10 @@ test('確かめてほしいことは、そこを直すと消える', () => {
   for (const [field, value] of [['title', '市'], ['endDate', '2027-01-17'], ['endTime', '13:00'], ['open', true]]) {
     assert.equal(notesOf(edit(draft, field, value)).length, 3, field);
   }
-  // 始まりが読めなければ、午前か午後かを補ったのは終わりのほう。
-  const onlyEnd = newDraft(read({ time: null, endTime: '15:00', doubts: ['meridiem'] }));
-  assert.equal(notesOf(edit(onlyEnd, 'time', '13:00')).length, 1);
-  assert.equal(notesOf(edit(onlyEnd, 'endTime', '16:00')).length, 0);
+  const guessedEnd = newDraft(read({ doubts: ['endUndated', 'endMeridiem'] }));
+  assert.equal(notesOf(edit(guessedEnd, 'time', '13:00')).length, 2);
+  assert.match(notesOf(edit(guessedEnd, 'endTime', '16:00')).join(), /終わりの日/);
+  assert.match(notesOf(edit(guessedEnd, 'endDate', '2027-02-02')).join(), /終わりの時刻/);
   // 終日にすれば、時刻の話は要らない。
   assert.equal(notesOf(edit(draft, 'allDay', true)).length, 2);
 });

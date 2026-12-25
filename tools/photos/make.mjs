@@ -27,7 +27,7 @@ const DESKS = [
 ];
 const TINTS = [[1, 0.93, 0.8], [0.93, 0.98, 1], [1, 0.97, 0.9], [0.98, 1, 0.92]];
 
-/** The same id always gives the same shot. */
+/** 同じ番号なら、いつも同じ撮り方になる。 */
 function shotOf(id) {
   let state = [...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
   const next = () => {
@@ -84,8 +84,6 @@ const ids = Object.keys(PAPERS).filter((id) => !wanted.length || wanted.includes
 for (const folder of ['camera', 'images']) fs.mkdirSync(at('test/photos', folder), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const context = await browser.newContext();
-  await context.close();
   const site = async (route) => {
     const file = at(new URL(route.request().url()).pathname.slice(1));
     await route.fulfill({ path: file, contentType: file.endsWith('.html') ? 'text/html' : 'text/javascript' });

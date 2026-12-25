@@ -9,8 +9,7 @@ import { describeDate, describeWhen } from './logic.mjs';
 //   lastDate, lastTime  the start that the end moves with, kept while the start is empty.
 //                       null when the paper gave only an end, which then stays where it is
 
-/** The server reads no more than this from one photo. */
-export const MOST = 40;
+export const MAX_DRAFTS = 40;
 
 const MINUTES_IN_DAY = 24 * 60;
 const DAY_MS = MINUTES_IN_DAY * 60 * 1000;
@@ -80,19 +79,24 @@ export function problemsOf(draft) {
 const NOTES = {
   weekday: '紙の曜日と合いません。日付を確かめてください',
   past: '過ぎた日です。日付を確かめてください',
+  undated: '紙に月か日がなく、次に来る日にしました。日付を確かめてください',
+  endUndated: '紙に終わりの月がなく、翌月にしました。終わりの日を確かめてください',
   meridiem: '午前か午後か、紙に書いてありません。時刻を確かめてください',
+  endMeridiem: '終わりが午前か午後か、紙に書いてありません。終わりの時刻を確かめてください',
   hour: '終わりは1時間後にしました。紙と違えば直してください',
 };
-const CLOCK_DOUBTS = ['meridiem', 'hour'];
+const CLOCK_DOUBTS = ['meridiem', 'endMeridiem', 'hour'];
 
 /** The field a doubt is about. Editing it settles the doubt. */
-const subjectOf = (doubt, { unread }) => ({
+const SUBJECTS = {
   weekday: 'date',
   past: 'date',
-  // Only the end was left to guess about when the start could not be read.
-  meridiem: unread.includes('time') ? 'endTime' : 'time',
+  undated: 'date',
+  endUndated: 'endDate',
+  meridiem: 'time',
+  endMeridiem: 'endTime',
   hour: 'endTime',
-})[doubt];
+};
 
 const notesOf = ({ allDay, doubts }) =>
   doubts.filter((doubt) => !(allDay && CLOCK_DOUBTS.includes(doubt))).map((doubt) => NOTES[doubt]);
@@ -135,9 +139,8 @@ const FOLLOW = {
   },
 };
 
-/** `value` is what the input holds: a string, empty when there is nothing, or true or false for a tick. */
 export function edit(draft, field, value) {
-  const doubts = draft.doubts.filter((doubt) => subjectOf(doubt, draft) !== field);
+  const doubts = draft.doubts.filter((doubt) => SUBJECTS[doubt] !== field);
   const next = { ...draft, doubts, [field]: value === '' ? null : value };
   return value ? { ...next, ...FOLLOW[field]?.(next, value) } : next;
 }
@@ -170,7 +173,6 @@ function whenOf(draft, today) {
   return `${day} ${shortClock(time)}〜${endTime ? shortClock(endTime) : ' 終わりは未入力'}`;
 }
 
-/** Everything one row of the list shows. */
 export const rowOf = (draft, today) => ({
   name: draft.title?.trim() || '名前は未入力',
   when: whenOf(draft, today),
@@ -178,7 +180,6 @@ export const rowOf = (draft, today) => ({
   problems: draft.chosen ? problemsOf(draft) : [],
 });
 
-/** The words above the list. */
 export function leadOf(drafts, mayChange) {
   if (!mayChange) return '送った内容です。いまは直せません。';
   const count = drafts.filter((draft) => draft.chosen && problemsOf(draft).length > 0).length;

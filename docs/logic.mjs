@@ -19,7 +19,7 @@ const EVENT_ID = /^koe[0-9a-f]{32}[0-9]{2}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DOUBTS = ['weekday', 'past', 'meridiem'];
+const DOUBTS = ['undated', 'weekday', 'past', 'endUndated', 'meridiem', 'endMeridiem'];
 
 export function isEvent(value) {
   if (!value || typeof value.title !== 'string' || !EVENT_ID.test(value.id)) return false;
@@ -27,7 +27,6 @@ export function isEvent(value) {
   return shape.test(value.start) && shape.test(value.end);
 }
 
-/** null stands for something on the paper that could not be read. */
 function isDraft(value) {
   if (!value || typeof value.phrase !== 'string' || typeof value.allDay !== 'boolean') return false;
   if (value.title !== null && typeof value.title !== 'string') return false;
@@ -40,7 +39,6 @@ function isDraft(value) {
 const UNEXPECTED = { ok: false, error: 'unexpected' };
 const listOf = (isItem, list) => Array.isArray(list) && list.every(isItem);
 
-/** What each action gives back when it worked. `add` and `save` end in the same shape. */
 const READERS = {
   add({ transcript, events }) {
     if (typeof transcript !== 'string' || !listOf(isEvent, events)) return UNEXPECTED;
@@ -210,10 +208,9 @@ export function describeDay(stamp) {
 const longDate = (day, from) =>
   `${day.year === from.year ? '' : `${day.year}年`}${day.month}月${day.date}日(${day.weekday})`;
 
-/** `2027年1月4日(月)`. The year is left out when it is this year. */
 export const describeDate = (day, today) => longDate(parts(day), parts(today));
 
-/** `2027年1月4日(月) 15:00〜16:00`. */
+/** `2027年1月4日(月) 15:00〜16:00`. The year is left out when it is this year. */
 export function describeWhen({ start, end, allDay }, today) {
   const from = parts(start);
   const to = parts(end);
@@ -307,8 +304,7 @@ export const ERRORS = {
   },
 };
 
-/** Where a photo or a list of events needs other words than spoken or typed ones. */
-export const OTHER_ERRORS = {
+export const ERRORS_BY_ACTION = {
   read: {
     bad_photo: {
       title: '画像を開けませんでした',
@@ -358,7 +354,7 @@ export const OTHER_ERRORS = {
   },
 };
 
-const errorOf = (action, code) => OTHER_ERRORS[action]?.[code] ?? ERRORS[code];
+const errorOf = (action, code) => ERRORS_BY_ACTION[action]?.[code] ?? ERRORS[code];
 
 export const SETUP_REASONS = {
   first: {
