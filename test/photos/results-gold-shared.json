@@ -1,0 +1,1366 @@
+[
+  {
+    "id": "g01",
+    "kind": "チラシ",
+    "paper": "手しごと市。2日間で終わりの時刻が違う",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "手しごと市",
+        "date": "2027-01-16",
+        "time": "10:00",
+        "endDate": "2027-01-16",
+        "endTime": "16:00",
+        "allDay": false
+      },
+      {
+        "title": "手しごと市",
+        "date": "2027-01-17",
+        "time": "10:00",
+        "endDate": "2027-01-17",
+        "endTime": "15:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "第7回 みどり坂 冬の手しごと市",
+        "date": "2027-01-16",
+        "time": "10:00",
+        "endDate": "2027-01-16",
+        "endTime": "16:00",
+        "allDay": false,
+        "phrase": "1月16日(土) 10:00〜16:00",
+        "doubts": []
+      },
+      {
+        "title": "第7回 みどり坂 冬の手しごと市",
+        "date": "2027-01-17",
+        "time": "10:00",
+        "endDate": "2027-01-17",
+        "endTime": "15:00",
+        "allDay": false,
+        "phrase": "1月17日(日) 10:00〜15:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g02",
+    "kind": "チラシ",
+    "paper": "ピアノの演奏会。開場と開演、発売日",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "リサイタル",
+        "date": "2027-02-13",
+        "time": "14:00",
+        "endDate": "2027-02-13",
+        "endTime": "15:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "星野かなでピアノリサイタル",
+        "date": "2027-02-13",
+        "time": "14:00",
+        "endDate": "2027-02-13",
+        "endTime": "15:00",
+        "allDay": false,
+        "phrase": "2027年2月13日(土) 開場 13:30 開演 14:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g03",
+    "kind": "チラシ",
+    "paper": "全4回の教室",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "プログラミング",
+        "date": "2027-01-09",
+        "time": "10:30",
+        "endDate": "2027-01-09",
+        "endTime": "12:00",
+        "allDay": false
+      },
+      {
+        "title": "プログラミング",
+        "date": "2027-01-23",
+        "time": "10:30",
+        "endDate": "2027-01-23",
+        "endTime": "12:00",
+        "allDay": false
+      },
+      {
+        "title": "プログラミング",
+        "date": "2027-02-06",
+        "time": "10:30",
+        "endDate": "2027-02-06",
+        "endTime": "12:00",
+        "allDay": false
+      },
+      {
+        "title": "プログラミング",
+        "date": "2027-02-20",
+        "time": "10:30",
+        "endDate": "2027-02-20",
+        "endTime": "12:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "親子でプログラミング教室 うごかそう",
+        "date": "2027-01-09",
+        "time": "10:30",
+        "endDate": "2027-01-09",
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "1/9 10:30〜12:00",
+        "doubts": []
+      },
+      {
+        "title": "親子でプログラミング教室 くりかえし",
+        "date": "2027-01-23",
+        "time": "10:30",
+        "endDate": "2027-01-23",
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "1/23 10:30〜12:00",
+        "doubts": []
+      },
+      {
+        "title": "親子でプログラミング教室 もし〜なら",
+        "date": "2027-02-06",
+        "time": "10:30",
+        "endDate": "2027-02-06",
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "2/6 10:30〜12:00",
+        "doubts": []
+      },
+      {
+        "title": "親子でプログラミング教室 発表しよう",
+        "date": "2027-02-20",
+        "time": "10:30",
+        "endDate": "2027-02-20",
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "2/20 10:30〜12:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g04",
+    "kind": "チラシ",
+    "paper": "企画展の会期。入館の締切と休館日",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "台所",
+        "date": "2027-01-09",
+        "time": "09:30",
+        "endDate": "2027-02-28",
+        "endTime": "17:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "冬の企画展 むかしの台所",
+        "date": "2027-01-09",
+        "time": "09:30",
+        "endDate": "2027-02-28",
+        "endTime": "17:00",
+        "allDay": false,
+        "phrase": "1月9日(土)〜2月28日(日) 9:30〜17:00(入館は16:30まで)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g05",
+    "kind": "チラシ",
+    "paper": "縦書き、漢数字の朝市",
+    "now": "2026-09-10T09:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "朝市",
+        "date": "2026-10-04",
+        "time": "09:00",
+        "endDate": "2026-10-04",
+        "endTime": "13:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "港の朝市",
+        "date": "2026-10-04",
+        "time": "09:00",
+        "endDate": "2026-10-04",
+        "endTime": "13:00",
+        "allDay": false,
+        "phrase": "十月四日(日) 午前九時から午後一時まで",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g06",
+    "kind": "チラシ",
+    "paper": "英語の曜日の説明会",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "説明会",
+        "date": "2027-01-21",
+        "time": "18:30",
+        "endDate": "2027-01-21",
+        "endTime": "20:00",
+        "allDay": false
+      },
+      {
+        "title": "説明会",
+        "date": "2027-01-26",
+        "time": "18:30",
+        "endDate": "2027-01-26",
+        "endTime": "20:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "OPEN COMPANY説明会",
+        "date": "2027-01-21",
+        "time": "18:30",
+        "endDate": "2027-01-21",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "1.21 THU 18:30 - 20:00",
+        "doubts": []
+      },
+      {
+        "title": "OPEN COMPANY説明会",
+        "date": "2027-01-26",
+        "time": "18:30",
+        "endDate": "2027-01-26",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "1.26 TUE 18:30 - 20:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g07",
+    "kind": "チラシ",
+    "paper": "寄席の昼の部と夜の部、令和",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "寄席",
+        "date": "2027-01-30",
+        "time": "13:00",
+        "endDate": "2027-01-30",
+        "endTime": "14:00",
+        "allDay": false
+      },
+      {
+        "title": "寄席",
+        "date": "2027-01-30",
+        "time": "17:30",
+        "endDate": "2027-01-30",
+        "endTime": "18:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "新春寄席 昼の部",
+        "date": "2027-01-30",
+        "time": "13:00",
+        "endDate": "2027-01-30",
+        "endTime": "14:00",
+        "allDay": false,
+        "phrase": "令和9年1月30日(土) 昼の部 開演 13:00",
+        "doubts": []
+      },
+      {
+        "title": "新春寄席 夜の部",
+        "date": "2027-01-30",
+        "time": "17:30",
+        "endDate": "2027-01-30",
+        "endTime": "18:30",
+        "allDay": false,
+        "phrase": "令和9年1月30日(土) 夜の部 開演 17:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g08",
+    "kind": "チラシ",
+    "paper": "ランニング大会。受付、申込期間",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "ラン",
+        "date": "2027-03-14",
+        "time": "09:00",
+        "endDate": "2027-03-14",
+        "endTime": "10:00",
+        "allDay": false
+      },
+      {
+        "title": "申込",
+        "date": "2027-02-05",
+        "time": null,
+        "endDate": "2027-02-05",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "第12回 さくら川リバーサイドラン",
+        "date": "2027-03-14",
+        "time": "09:00",
+        "endDate": "2027-03-14",
+        "endTime": "10:00",
+        "allDay": false,
+        "phrase": "3.14 (日) 受付 7:30〜8:30 スタート 9:00",
+        "doubts": []
+      },
+      {
+        "title": "第12回 さくら川リバーサイドランの申込締切",
+        "date": "2027-02-05",
+        "time": null,
+        "endDate": "2027-02-05",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "申込期間:1月12日(火)〜2月5日(金)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g09",
+    "kind": "チラシ",
+    "paper": "黒板ふうの料理教室",
+    "now": "2026-10-05T20:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "カレー",
+        "date": "2026-10-22",
+        "time": "18:30",
+        "endDate": "2026-10-22",
+        "endTime": "20:30",
+        "allDay": false
+      },
+      {
+        "title": "手まり寿司",
+        "date": "2026-11-19",
+        "time": "18:30",
+        "endDate": "2026-11-19",
+        "endTime": "20:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "秋の料理教室 はじめてのスパイスカレー",
+        "date": "2026-10-22",
+        "time": "18:30",
+        "endDate": "2026-10-22",
+        "endTime": "20:30",
+        "allDay": false,
+        "phrase": "10月22日(木) 18:30〜20:30",
+        "doubts": []
+      },
+      {
+        "title": "秋の料理教室 季節の手まり寿司",
+        "date": "2026-11-19",
+        "time": "18:30",
+        "endDate": "2026-11-19",
+        "endTime": "20:30",
+        "allDay": false,
+        "phrase": "11月19日(木) 18:30〜20:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g10",
+    "kind": "チラシ",
+    "paper": "星を見る会。雨のときの延期日",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "星",
+        "date": "2027-01-22",
+        "time": "19:00",
+        "endDate": "2027-01-22",
+        "endTime": "20:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "冬の星を見る会",
+        "date": "2027-01-22",
+        "time": "19:00",
+        "endDate": "2027-01-22",
+        "endTime": "20:30",
+        "allDay": false,
+        "phrase": "1月22日(金) 19:00〜20:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g11",
+    "kind": "予約票",
+    "paper": "歯科の手書きの予約カード。済んだ行は線で消してある",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "歯科",
+        "date": "2027-01-08",
+        "time": "15:30",
+        "endDate": "2027-01-08",
+        "endTime": "16:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "はなみずき歯科医院",
+        "date": "2027-01-08",
+        "time": "15:30",
+        "endDate": "2027-01-08",
+        "endTime": "16:30",
+        "allDay": false,
+        "phrase": "1月 8日 金 午後 3:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g12",
+    "kind": "予約票",
+    "paper": "美容室のカード。手書き",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "カット",
+        "date": "2027-01-24",
+        "time": "11:00",
+        "endDate": "2027-01-24",
+        "endTime": "12:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "hair kodama カット＋カラー",
+        "date": "2027-01-24",
+        "time": "11:00",
+        "endDate": "2027-01-24",
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "1 / 24 (SUN) 11:00 カット + カラー",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g13",
+    "kind": "予約票",
+    "paper": "レシートの紙の食事の予約。発行日時",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "予約",
+        "date": "2026-12-30",
+        "time": "19:00",
+        "endDate": "2026-12-30",
+        "endTime": "20:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "いろり処 すみれ 予約",
+        "date": "2026-12-30",
+        "time": "19:00",
+        "endDate": "2026-12-30",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "2026年12月30日(水) 19:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g14",
+    "kind": "予約票",
+    "paper": "検査と診察の予約票",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "超音波",
+        "date": "2027-01-19",
+        "time": "09:15",
+        "endDate": "2027-01-19",
+        "endTime": "10:15",
+        "allDay": false
+      },
+      {
+        "title": "診察",
+        "date": "2027-01-26",
+        "time": "10:30",
+        "endDate": "2027-01-26",
+        "endTime": "11:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "腹部超音波検査",
+        "date": "2027-01-19",
+        "time": "09:15",
+        "endDate": "2027-01-19",
+        "endTime": "10:15",
+        "allDay": false,
+        "phrase": "2027年01月19日(火) 09:15",
+        "doubts": []
+      },
+      {
+        "title": "消化器内科の診察",
+        "date": "2027-01-26",
+        "time": "10:30",
+        "endDate": "2027-01-26",
+        "endTime": "11:30",
+        "allDay": false,
+        "phrase": "2027年01月26日(火) 10:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g15",
+    "kind": "予約票",
+    "paper": "車検の預かりと引き渡し",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "車検",
+        "date": "2027-02-02",
+        "time": "09:30",
+        "endDate": "2027-02-02",
+        "endTime": "10:30",
+        "allDay": false
+      },
+      {
+        "title": "車",
+        "date": "2027-02-04",
+        "time": "17:00",
+        "endDate": "2027-02-04",
+        "endTime": "18:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "モーターガレージとんぼ 車検",
+        "date": "2027-02-02",
+        "time": "09:30",
+        "endDate": "2027-02-04",
+        "endTime": "17:00",
+        "allDay": false,
+        "phrase": "2月2日(火) 9:30、2月4日(木) 17:00",
+        "doubts": []
+      }
+    ],
+    "pass": false,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g16",
+    "kind": "予約票",
+    "paper": "宿の予約。2泊",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "宿",
+        "date": "2027-02-11",
+        "time": "15:00",
+        "endDate": "2027-02-13",
+        "endTime": "11:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "湯の宿 こがらし ご宿泊",
+        "date": "2027-02-11",
+        "time": "15:00",
+        "endDate": "2027-02-13",
+        "endTime": "11:00",
+        "allDay": false,
+        "phrase": "チェックイン 2027/02/11(木) 15:00\nチェックアウト 2027/02/13(土) 11:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g17",
+    "kind": "予約票",
+    "paper": "不在の連絡票と再配達の希望。手書き",
+    "now": "2026-12-25T13:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "再配達",
+        "date": "2026-12-27",
+        "time": "18:00",
+        "endDate": "2026-12-27",
+        "endTime": "20:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "本の受取",
+        "date": "2026-12-27",
+        "time": "18:00",
+        "endDate": "2026-12-27",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "12月27日(日) 18時〜20時",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g18",
+    "kind": "予約票",
+    "paper": "2回の予防接種",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "予防接種",
+        "date": "2027-01-14",
+        "time": "14:00",
+        "endDate": "2027-01-14",
+        "endTime": "14:30",
+        "allDay": false
+      },
+      {
+        "title": "予防接種",
+        "date": "2027-02-04",
+        "time": "14:00",
+        "endDate": "2027-02-04",
+        "endTime": "14:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "予防接種 1回目",
+        "date": "2027-01-14",
+        "time": "14:00",
+        "endDate": "2027-01-14",
+        "endTime": "14:30",
+        "allDay": false,
+        "phrase": "1月14日(木) 14:00〜14:30",
+        "doubts": []
+      },
+      {
+        "title": "予防接種 2回目",
+        "date": "2027-02-04",
+        "time": "14:00",
+        "endDate": "2027-02-04",
+        "endTime": "14:30",
+        "allDay": false,
+        "phrase": "2月4日(木) 14:00〜14:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g19",
+    "kind": "予約票",
+    "paper": "夜行バスの乗車票。翌朝に着く",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "バス",
+        "date": "2027-01-03",
+        "time": "22:50",
+        "endDate": "2027-01-04",
+        "endTime": "06:20",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "高速夜行バス乗車",
+        "date": "2027-01-03",
+        "time": "22:50",
+        "endDate": "2027-01-04",
+        "endTime": "06:20",
+        "allDay": false,
+        "phrase": "乗車日 2027年 1月 3日(日) 22:50発 翌6:20着",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g20",
+    "kind": "予約票",
+    "paper": "引っ越しの見積もりと当日",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "見積",
+        "date": "2027-01-18",
+        "time": "13:00",
+        "endDate": "2027-01-18",
+        "endTime": "15:00",
+        "allDay": false
+      },
+      {
+        "title": "引",
+        "date": "2027-03-27",
+        "time": null,
+        "endDate": "2027-03-27",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "訪問お見積もり",
+        "date": "2027-01-18",
+        "time": "13:00",
+        "endDate": "2027-01-18",
+        "endTime": "15:00",
+        "allDay": false,
+        "phrase": "1月18日(月) 13時〜15時",
+        "doubts": []
+      },
+      {
+        "title": "お引っ越し",
+        "date": "2027-03-27",
+        "time": null,
+        "endDate": "2027-03-27",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "3月27日(土) 午前便",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g21",
+    "kind": "お知らせ",
+    "paper": "ガス設備の点検",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "点検",
+        "date": "2027-01-20",
+        "time": "13:00",
+        "endDate": "2027-01-20",
+        "endTime": "16:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "ガス設備の定期点検",
+        "date": "2027-01-20",
+        "time": "13:00",
+        "endDate": "2027-01-20",
+        "endTime": "16:00",
+        "allDay": false,
+        "phrase": "1月20日(水) 13時から16時まで",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g22",
+    "kind": "お知らせ",
+    "paper": "夜中の断水",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "断水",
+        "date": "2027-01-27",
+        "time": "01:00",
+        "endDate": "2027-01-27",
+        "endTime": "05:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "断水",
+        "date": "2027-01-27",
+        "time": "01:00",
+        "endDate": "2027-01-27",
+        "endTime": "05:00",
+        "allDay": false,
+        "phrase": "1月27日(水) 午前1時 〜 午前5時",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g23",
+    "kind": "お知らせ",
+    "paper": "学校の1月の行事表。年度",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "始業式",
+        "date": "2027-01-07",
+        "time": null,
+        "endDate": "2027-01-07",
+        "endTime": null,
+        "allDay": true
+      },
+      {
+        "title": "身体測定",
+        "date": "2027-01-12",
+        "time": null,
+        "endDate": "2027-01-12",
+        "endTime": null,
+        "allDay": true
+      },
+      {
+        "title": "避難訓練",
+        "date": "2027-01-15",
+        "time": null,
+        "endDate": "2027-01-15",
+        "endTime": null,
+        "allDay": true
+      },
+      {
+        "title": "授業参観",
+        "date": "2027-01-19",
+        "time": "13:40",
+        "endDate": "2027-01-19",
+        "endTime": "14:25",
+        "allDay": false
+      },
+      {
+        "title": "漢字検定",
+        "date": "2027-01-22",
+        "time": "15:30",
+        "endDate": "2027-01-22",
+        "endTime": "16:30",
+        "allDay": false
+      },
+      {
+        "title": "給食週間",
+        "date": "2027-01-25",
+        "time": null,
+        "endDate": "2027-01-29",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "始業式",
+        "date": "2027-01-07",
+        "time": null,
+        "endDate": "2027-01-07",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "7日(木)",
+        "doubts": []
+      },
+      {
+        "title": "身体測定",
+        "date": "2027-01-12",
+        "time": null,
+        "endDate": "2027-01-12",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "12日(火)",
+        "doubts": []
+      },
+      {
+        "title": "避難訓練",
+        "date": "2027-01-15",
+        "time": null,
+        "endDate": "2027-01-15",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "15日(金)",
+        "doubts": []
+      },
+      {
+        "title": "授業参観",
+        "date": "2027-01-19",
+        "time": "13:40",
+        "endDate": "2027-01-19",
+        "endTime": "14:25",
+        "allDay": false,
+        "phrase": "19日(火) 13:40〜14:25",
+        "doubts": []
+      },
+      {
+        "title": "漢字検定",
+        "date": "2027-01-22",
+        "time": "15:30",
+        "endDate": "2027-01-22",
+        "endTime": "16:30",
+        "allDay": false,
+        "phrase": "22日(金) 15:30〜",
+        "doubts": []
+      },
+      {
+        "title": "給食週間",
+        "date": "2027-01-25",
+        "time": null,
+        "endDate": "2027-01-29",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "25日(月)〜29日(金)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g24",
+    "kind": "お知らせ",
+    "paper": "町内会の回覧",
+    "now": "2026-08-20T18:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "準備",
+        "date": "2026-08-29",
+        "time": "08:00",
+        "endDate": "2026-08-29",
+        "endTime": "10:00",
+        "allDay": false
+      },
+      {
+        "title": "夏祭り",
+        "date": "2026-08-30",
+        "time": "16:00",
+        "endDate": "2026-08-30",
+        "endTime": "20:00",
+        "allDay": false
+      },
+      {
+        "title": "防災訓練",
+        "date": "2026-09-06",
+        "time": "09:00",
+        "endDate": "2026-09-06",
+        "endTime": "11:30",
+        "allDay": false
+      },
+      {
+        "title": "会費",
+        "date": "2026-09-30",
+        "time": null,
+        "endDate": "2026-09-30",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "夏祭りの準備",
+        "date": "2026-08-29",
+        "time": "08:00",
+        "endDate": "2026-08-29",
+        "endTime": "10:00",
+        "allDay": false,
+        "phrase": "8月29日(土) 午前8時〜10時",
+        "doubts": []
+      },
+      {
+        "title": "夏祭り",
+        "date": "2026-08-30",
+        "time": "16:00",
+        "endDate": "2026-08-30",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "8月30日(日) 午後4時〜8時",
+        "doubts": []
+      },
+      {
+        "title": "防災訓練",
+        "date": "2026-09-06",
+        "time": "09:00",
+        "endDate": "2026-09-06",
+        "endTime": "11:30",
+        "allDay": false,
+        "phrase": "9月6日(日) 午前9時〜11時30分",
+        "doubts": []
+      },
+      {
+        "title": "後期の会費の締切",
+        "date": "2026-09-30",
+        "time": null,
+        "endDate": "2026-09-30",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "9月30日(水)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g25",
+    "kind": "お知らせ",
+    "paper": "集合住宅の総会と委任状の期限、令和",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "総会",
+        "date": "2027-02-21",
+        "time": "10:00",
+        "endDate": "2027-02-21",
+        "endTime": "11:30",
+        "allDay": false
+      },
+      {
+        "title": "委任状",
+        "date": "2027-02-14",
+        "time": "18:00",
+        "endDate": "2027-02-14",
+        "endTime": "19:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "第15期 通常総会",
+        "date": "2027-02-21",
+        "time": "10:00",
+        "endDate": "2027-02-21",
+        "endTime": "11:30",
+        "allDay": false,
+        "phrase": "令和9年2月21日(日)10時00分～11時30分",
+        "doubts": []
+      },
+      {
+        "title": "委任状の提出の締切",
+        "date": "2027-02-14",
+        "time": "18:00",
+        "endDate": "2027-02-14",
+        "endTime": "19:00",
+        "allDay": false,
+        "phrase": "令和9年2月14日(日)18時まで",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g26",
+    "kind": "お知らせ",
+    "paper": "図書館の返却の期限。貸出日と休館",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "返却",
+        "date": "2027-01-09",
+        "time": null,
+        "endDate": "2027-01-09",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "ひばり台図書館の返却期限",
+        "date": "2027-01-09",
+        "time": null,
+        "endDate": "2027-01-09",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "2027/01/09 (土)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g27",
+    "kind": "お知らせ",
+    "paper": "園の発表会と衣装の提出",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "発表会",
+        "date": "2027-02-20",
+        "time": "09:45",
+        "endDate": "2027-02-20",
+        "endTime": "11:30",
+        "allDay": false
+      },
+      {
+        "title": "衣装",
+        "date": "2027-02-12",
+        "time": null,
+        "endDate": "2027-02-12",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "おたのしみ発表会",
+        "date": "2027-02-20",
+        "time": "09:45",
+        "endDate": "2027-02-20",
+        "endTime": "11:30",
+        "allDay": false,
+        "phrase": "2月20日(土) 受付 9:15〜 開演 9:45 終了予定 11:30",
+        "doubts": []
+      },
+      {
+        "title": "衣装の提出の締切",
+        "date": "2027-02-12",
+        "time": null,
+        "endDate": "2027-02-12",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "2月12日(金)まで",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g28",
+    "kind": "お知らせ",
+    "paper": "健康診断と問診票の期限",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "健康診断",
+        "date": "2027-01-13",
+        "time": "08:40",
+        "endDate": "2027-01-13",
+        "endTime": "09:40",
+        "allDay": false
+      },
+      {
+        "title": "問診票",
+        "date": "2027-01-06",
+        "time": null,
+        "endDate": "2027-01-06",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "冬の健康診断",
+        "date": "2027-01-13",
+        "time": "08:40",
+        "endDate": "2027-01-13",
+        "endTime": "09:40",
+        "allDay": false,
+        "phrase": "1月13日(水) 8時40分",
+        "doubts": []
+      },
+      {
+        "title": "問診票の提出締切",
+        "date": "2027-01-06",
+        "time": null,
+        "endDate": "2027-01-06",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "1月6日(水)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g29",
+    "kind": "お知らせ",
+    "paper": "日時の変更。前の日時は線で消してある",
+    "now": "2027-04-20T12:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "説明会",
+        "date": "2027-05-23",
+        "time": "14:00",
+        "endDate": "2027-05-23",
+        "endTime": "16:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "道路の拡幅工事 住民説明会",
+        "date": "2027-05-23",
+        "time": "14:00",
+        "endDate": "2027-05-23",
+        "endTime": "16:00",
+        "allDay": false,
+        "phrase": "5月23日(日) 14:00〜16:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "g30",
+    "kind": "お知らせ",
+    "paper": "料金の支払い。使用期間と発行日",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "支払",
+        "date": "2027-01-12",
+        "time": null,
+        "endDate": "2027-01-12",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "電気料金の支払期限",
+        "date": "2027-01-12",
+        "time": null,
+        "endDate": "2027-01-12",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "2027年1月12日(火)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  }
+]

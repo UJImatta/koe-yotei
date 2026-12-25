@@ -1,4 +1,5 @@
-// 使い方: node tools/photos/eval.mjs <gold|hidden|dev|share|share-dev> [--rpm 12]
+// 使い方: node tools/photos/eval.mjs <gold|hidden|dev|share|share-dev> [--shared] [--rpm 12]
+// --shared を付けると、紙の写真を、ほかのアプリから共有されたものとして読む。
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -11,17 +12,19 @@ const SETS = ['gold', 'hidden', 'dev', 'share', 'share-dev'];
 const WHEN = ['date', 'time', 'endDate', 'endTime'];
 
 function readOptions() {
-  const usage = `使い方: node tools/photos/eval.mjs <${SETS.join('|')}> [--rpm 12]`;
+  const usage = `使い方: node tools/photos/eval.mjs <${SETS.join('|')}> [--shared] [--rpm 12]`;
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, options: { rpm: { type: 'string', default: '12' } } });
+    parsed = parseArgs({ allowPositionals: true, options: { rpm: { type: 'string', default: '12' }, shared: { type: 'boolean', default: false } } });
   } catch {
     stop(usage);
   }
   const { values, positionals } = parsed;
   const rpm = Number(values.rpm);
   if (positionals.length !== 1 || !SETS.includes(positionals[0]) || !(rpm > 0)) stop(usage);
-  return { set: positionals[0], rpm };
+  const [set] = positionals;
+  if (set.startsWith('share')) return { set, rpm, isShared: true, name: set };
+  return { set, rpm, isShared: values.shared, name: values.shared ? `${set}-shared` : set };
 }
 
 // 読める紙の正解は予定の形、読めないところのある紙の正解は下書きの形で書いてある。
@@ -60,12 +63,12 @@ function judge(expected, actual) {
   };
 }
 
-async function runCase({ id, kind, paper, text, now, events }, ask) {
+async function runCase({ id, kind, paper, text, now, events }, isShared, ask) {
   const expected = events.map(toDraft);
   const row = { id, kind, paper, now, model: null, expected, actual: null, pass: null, guessed: [], leftEmpty: [] };
   const photo = () => ({ mime: 'image/jpeg', data: fs.readFileSync(path.join(DIR, 'images', `${id}.jpg`)).toString('base64') });
   try {
-    const { model, payload } = await ask(DRAFT_MODELS, buildDraftRequest(text ? { text } : { photo: photo() }));
+    const { model, payload } = await ask(DRAFT_MODELS, buildDraftRequest({ ...(text ? { text } : { photo: photo() }), isShared }));
     row.model = model;
     row.actual = parseDrafts(payload, now);
   } catch (error) {
@@ -102,10 +105,10 @@ function report(rows, resultFile) {
   return notRun;
 }
 
-const { set, rpm } = readOptions();
+const { set, rpm, isShared, name } = readOptions();
 const ask = createGemini({ key: readApiKey(), rpm });
 const cases = JSON.parse(fs.readFileSync(path.join(DIR, `${set}.json`), 'utf8'));
-const rows = await runAll(cases, (testCase) => runCase(testCase, ask));
-const resultFile = path.join(DIR, `results-${set}.json`);
+const rows = await runAll(cases, (testCase) => runCase(testCase, isShared, ask));
+const resultFile = path.join(DIR, `results-${name}.json`);
 saveJson(resultFile, rows);
 process.exitCode = report(rows, resultFile) ? 1 : 0;

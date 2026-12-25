@@ -120,12 +120,12 @@ async function deliver() {
   remember(reply.events);
 }
 
-const WAYS_TO_READ = { read: ({ file }) => readPicture(file, '撮った写真'), share: ({ content }) => readShared(content) };
+const WAYS_TO_READ = { read: ({ file }) => readPicture(file, '撮った写真', {}), share: ({ content }) => readShared(content) };
 
 async function readShared(content) {
   const { files, text } = (await content) ?? { files: [], text: '' };
   if (files.length > 1) return { ok: false, error: 'many_pictures' };
-  if (files.length) return readPicture(files[0], '共有した画像');
+  if (files.length) return readPicture(files[0], '共有した画像', { shared: true });
   if (!text) return { ok: false, error: 'lost_share' };
   if (text.length > MAX_SHARED_TEXT) return { ok: false, error: 'long_text' };
   const words = document.createElement('p');
@@ -139,7 +139,7 @@ function showSource(name, node) {
   $('source').replaceChildren(node);
 }
 
-async function readPicture(file, name) {
+async function readPicture(file, name, origin) {
   let small;
   try {
     small = await shrink(file);
@@ -149,7 +149,7 @@ async function readPicture(file, name) {
   small.canvas.setAttribute('role', 'img');
   small.canvas.setAttribute('aria-label', name);
   showSource(name, small.canvas);
-  return call({ action: 'read', photo: small.photo });
+  return call({ action: 'read', photo: small.photo, ...origin });
 }
 
 // ---- Events on screen ----
@@ -496,13 +496,12 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /** `sw.js` holds what another app shared until this page takes it. */
-async function handedOver() {
-  const { active } = await navigator.serviceWorker.ready;
+function handedOver() {
   const { port1, port2 } = new MessageChannel();
   return new Promise((resolve) => {
     port1.onmessage = ({ data }) => resolve(data);
     setTimeout(resolve, HANDOVER_MS, null);
-    active.postMessage('take-shared', [port2]);
+    navigator.serviceWorker?.ready.then(({ active }) => active.postMessage('take-shared', [port2]));
   });
 }
 

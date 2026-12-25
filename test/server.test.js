@@ -413,6 +413,14 @@ test('共有された文章も、カレンダーに触れずに下書きにす�
   assert.match(JSON.stringify(JSON.parse(app.geminiCalls[0].payload).contents), /明日の10時から大掃除"/);
 });
 
+test('「明日」のような言い方の決まりは、共有されたものにだけ渡す', () => {
+  const app = readyApp(paper);
+  for (const fields of [{}, { shared: 'yes' }, { shared: true }, { photo: undefined, text: '明日10時' }]) app.post(read(fields));
+  const requests = app.geminiCalls.map(({ payload }) => JSON.parse(payload));
+  assert.deepEqual(requests.map(({ systemInstruction }) => /明日/.test(JSON.stringify(systemInstruction))), [false, false, true, true]);
+  assert.deepEqual(requests.map(({ generationConfig }) => 'relative' in generationConfig.responseJsonSchema.properties.events.items.properties), [false, false, true, true]);
+});
+
 test('文章と写真の両方、どちらも無し、空、長すぎる文章は、Gemini に送らない', () => {
   const app = readyApp(paper);
   for (const fields of [{ text: '明日10時' }, { photo: undefined }, { photo: undefined, text: ' ' }, { photo: undefined, text: 'あ'.repeat(5001) }, { photo: undefined, text: 5 }]) {

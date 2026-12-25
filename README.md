@@ -36,8 +36,11 @@ node tools/eval.mjs gold --audio <folder>  # <番号>.wav を音声で解かせ�
 node tools/photos/eval.mjs gold           # 架空の写真30枚を読ませる
 node tools/photos/eval.mjs hidden         # 一部が隠れた8枚で、推測で埋めないかを見る
 node tools/photos/eval.mjs share          # 共有される画面と文章18件を読ませる
+node tools/photos/eval.mjs gold --shared  # 架空の写真30枚を、共有されたものとして読ませる
 node tools/photos/make.mjs [番号...]      # 架空の紙から写真を作り直す(Chrome を使う)
 ```
+
+同じ問いには、`test/.eval-cache/` に取ってある前の答えを使います。測り直すときは、このフォルダを空にしてください。
 
 正解の `test/gold.json` は、読み取りを作る前の最初のコミットで固定しました。結果は `test/results-*.json` にあります。
 写真の正解 `test/photos/gold.json` と `hidden.json`、共有の正解 `share.json` も、同じように先に固定しました。指示文の調整には `dev.json` と `share-dev.json` だけを使います。紙、画面、会話はすべて架空です。

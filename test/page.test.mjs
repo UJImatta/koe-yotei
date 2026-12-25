@@ -304,8 +304,8 @@ describe('画面', { skip, concurrency: true }, () => {
     const buffer = withExif(fs.readFileSync(PAPER), 1);
     await app.share({ title: '', text: '', files: { name: 'Screenshot.jpg', mimeType: 'image/jpeg', buffer } });
     await app.waitFor('reviewing');
-    const [{ action, photo }, ...others] = app.bodies();
-    assert.equal(action, 'read');
+    const [{ action, photo, shared }, ...others] = app.bodies();
+    assert.deepEqual([action, shared], ['read', true]);
     assert.deepEqual(others, []);
     assert.ok(!segments(Buffer.from(photo.data, 'base64')).includes('Exif'));
     assert.equal(await app.page.locator('#source-name').textContent(), '共有した画像を見る');
@@ -338,6 +338,16 @@ describe('画面', { skip, concurrency: true }, () => {
       assert.equal(await app.status(), title);
       assert.equal(await app.page.getByRole('button', { name: 'もう一度送る' }).isVisible(), false);
     }
+    assert.deepEqual(app.sent, []);
+    await app.close();
+  });
+
+  it('渡されるはずのものがもう無ければ、待ち続けずに共有し直しを頼む', async () => {
+    const app = await open({ site: LOCAL });
+    await app.page.evaluate(() => navigator.serviceWorker.ready);
+    await app.page.goto(`${LOCAL}?shared`);
+    await app.waitFor('error');
+    assert.equal(await app.status(), '共有されたものを受け取れませんでした');
     assert.deepEqual(app.sent, []);
     await app.close();
   });

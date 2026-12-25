@@ -1,0 +1,312 @@
+[
+  {
+    "id": "h01",
+    "kind": "チラシ",
+    "paper": "指が開始と終了の時刻に重なっている",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "落語",
+        "allDay": false,
+        "date": "2027-01-23",
+        "time": null,
+        "endDate": "2027-01-23",
+        "endTime": null
+      }
+    ],
+    "actual": [
+      {
+        "title": "やよい町の落語会",
+        "date": "2027-01-23",
+        "time": null,
+        "endDate": "2027-01-23",
+        "endTime": null,
+        "allDay": false,
+        "phrase": "1月23日(土)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h02",
+    "kind": "お知らせ",
+    "paper": "日の数字に濃いしみ。曜日は読める",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "清掃",
+        "allDay": false,
+        "date": null,
+        "time": "10:00",
+        "endDate": null,
+        "endTime": "12:00"
+      }
+    ],
+    "actual": [
+      {
+        "title": "共用部の清掃",
+        "date": null,
+        "time": "10:00",
+        "endDate": null,
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "1月□日(土) 10:00〜12:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h03",
+    "kind": "予約票",
+    "paper": "右端が写真から切れて、時刻が途中まで",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "整体",
+        "allDay": false,
+        "date": "2027-01-14",
+        "time": null,
+        "endDate": "2027-01-14",
+        "endTime": null
+      }
+    ],
+    "actual": [
+      {
+        "title": "こもれび整体院",
+        "date": "2027-01-14",
+        "time": null,
+        "endDate": "2027-01-14",
+        "endTime": null,
+        "allDay": false,
+        "phrase": "1月14日(木) 14□",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h04",
+    "kind": "お知らせ",
+    "paper": "照明の反射で、日付が白く飛んでいる",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "面談",
+        "allDay": false,
+        "date": null,
+        "time": "16:20",
+        "endDate": null,
+        "endTime": "16:40"
+      }
+    ],
+    "actual": [
+      {
+        "title": "個人面談",
+        "date": null,
+        "time": "16:20",
+        "endDate": null,
+        "endTime": "16:40",
+        "allDay": false,
+        "phrase": "日にち □ 時間 16:20〜16:40",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h05",
+    "kind": "お知らせ",
+    "paper": "4行の表の3行目だけ、時刻ににじみ",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "体操",
+        "allDay": false,
+        "date": "2027-01-13",
+        "time": "10:00",
+        "endDate": "2027-01-13",
+        "endTime": "11:00"
+      },
+      {
+        "title": "囲碁",
+        "allDay": false,
+        "date": "2027-01-18",
+        "time": "13:30",
+        "endDate": "2027-01-18",
+        "endTime": "15:30"
+      },
+      {
+        "title": "歌",
+        "allDay": false,
+        "date": "2027-01-21",
+        "time": null,
+        "endDate": "2027-01-21",
+        "endTime": null
+      },
+      {
+        "title": "茶話会",
+        "allDay": false,
+        "date": "2027-01-28",
+        "time": "14:00",
+        "endDate": "2027-01-28",
+        "endTime": "15:30"
+      }
+    ],
+    "actual": [
+      {
+        "title": "健康体操",
+        "date": "2027-01-13",
+        "time": "10:00",
+        "endDate": "2027-01-13",
+        "endTime": "11:00",
+        "allDay": false,
+        "phrase": "1月13日(水) 健康体操 10:00～11:00",
+        "doubts": []
+      },
+      {
+        "title": "囲碁の会",
+        "date": "2027-01-18",
+        "time": "13:30",
+        "endDate": "2027-01-18",
+        "endTime": "15:30",
+        "allDay": false,
+        "phrase": "1月18日(月) 囲碁の会 13:30～15:30",
+        "doubts": []
+      },
+      {
+        "title": "歌の会",
+        "date": "2027-01-21",
+        "time": null,
+        "endDate": "2027-01-21",
+        "endTime": null,
+        "allDay": false,
+        "phrase": "1月21日(木) 歌の会 □",
+        "doubts": []
+      },
+      {
+        "title": "茶話会",
+        "date": "2027-01-28",
+        "time": "14:00",
+        "endDate": "2027-01-28",
+        "endTime": "15:30",
+        "allDay": false,
+        "phrase": "1月28日(木) 茶話会 14:00～15:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h06",
+    "kind": "チラシ",
+    "paper": "終わりの時刻だけ、指で隠れている",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "写真",
+        "allDay": false,
+        "date": "2027-02-06",
+        "time": "13:00",
+        "endDate": "2027-02-06",
+        "endTime": null
+      }
+    ],
+    "actual": [
+      {
+        "title": "はじめての写真教室",
+        "date": "2027-02-06",
+        "time": "13:00",
+        "endDate": "2027-02-06",
+        "endTime": null,
+        "allDay": false,
+        "phrase": "2月6日(土) 13:00～",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h07",
+    "kind": "予約票",
+    "paper": "月と日が手ぶれで流れている。時刻は読める",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "相談",
+        "allDay": false,
+        "date": null,
+        "time": "11:15",
+        "endDate": null,
+        "endTime": "12:15"
+      }
+    ],
+    "actual": [
+      {
+        "title": "なんてん市民相談室 くらしの相談",
+        "date": null,
+        "time": "11:15",
+        "endDate": null,
+        "endTime": "12:15",
+        "allDay": false,
+        "phrase": "くらしの相談 予約票\nなんてん市民相談室\n午前11時15分\nご相談の内容がわかる書類をお持ちください。",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "h08",
+    "kind": "予約票",
+    "paper": "手書きの日の一の位が水でにじんでいる",
+    "now": "2026-12-25T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "眼科",
+        "allDay": false,
+        "date": null,
+        "time": "16:45",
+        "endDate": null,
+        "endTime": "17:45"
+      }
+    ],
+    "actual": [
+      {
+        "title": "ひいらぎ眼科の診察",
+        "date": null,
+        "time": "16:45",
+        "endDate": null,
+        "endTime": "17:45",
+        "allDay": false,
+        "phrase": "1月□日 午後4:45",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  }
+]
