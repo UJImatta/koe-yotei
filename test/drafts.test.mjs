@@ -42,7 +42,7 @@ test('読めなかったところがあれば、最初から開いていて、�
     const label = JSON.stringify(changes);
     assert.equal(draft.open, true, label);
     assert.deepEqual(fieldsOf(draft), fields, label);
-    for (const { words } of problemsOf(draft)) assert.match(words, /読めませんでした。紙を見て/, label);
+    for (const { words } of problemsOf(draft)) assert.match(words, /読めませんでした。もとを見て/, label);
     assert.equal(rowOf(draft, TODAY).when, when, label);
   }
   assert.equal(rowOf(newDraft(read({ title: null })), TODAY).name, '名前は未入力');

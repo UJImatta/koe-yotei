@@ -7,7 +7,9 @@ import { shrink } from './photo.mjs';
 import { record } from './recorder.mjs';
 
 const TIMEOUT_MS = 90_000;
+const HANDOVER_MS = 10_000;
 const KEEP = MAX_DRAFTS;
+const MAX_SHARED_TEXT = 5000;
 const REGISTRATION = 'koe-yotei.registration';
 const ADDED = 'koe-yotei.added';
 
@@ -107,9 +109,9 @@ async function listen() {
 
 async function deliver() {
   const { request } = state;
-  const reply = await (request.action === 'read' ? read(request.file) : call(request));
+  const reply = await (WAYS_TO_READ[request.action]?.(request) ?? call(request));
   if (!reply.ok) return dispatch({ type: 'FAILED', code: reply.error });
-  if (request.action === 'read') {
+  if (reply.drafts) {
     return dispatch({ type: 'READ', requestId: newRequestId(), drafts: reply.drafts.map(newDraft) });
   }
   for (const event of [...reply.events].reverse()) addCard(event);
@@ -118,7 +120,26 @@ async function deliver() {
   remember(reply.events);
 }
 
-async function read(file) {
+const WAYS_TO_READ = { read: ({ file }) => readPicture(file, '撮った写真'), share: ({ content }) => readShared(content) };
+
+async function readShared(content) {
+  const { files, text } = (await content) ?? { files: [], text: '' };
+  if (files.length > 1) return { ok: false, error: 'many_pictures' };
+  if (files.length) return readPicture(files[0], '共有した画像');
+  if (!text) return { ok: false, error: 'lost_share' };
+  if (text.length > MAX_SHARED_TEXT) return { ok: false, error: 'long_text' };
+  const words = document.createElement('p');
+  words.textContent = text;
+  showSource('共有した文章', words);
+  return call({ action: 'read', text });
+}
+
+function showSource(name, node) {
+  $('source-name').textContent = `${name}を見る`;
+  $('source').replaceChildren(node);
+}
+
+async function readPicture(file, name) {
   let small;
   try {
     small = await shrink(file);
@@ -126,8 +147,8 @@ async function read(file) {
     return { ok: false, error: 'bad_photo' };
   }
   small.canvas.setAttribute('role', 'img');
-  small.canvas.setAttribute('aria-label', '撮った写真');
-  $('photo').replaceChildren(small.canvas);
+  small.canvas.setAttribute('aria-label', name);
+  showSource(name, small.canvas);
   return call({ action: 'read', photo: small.photo });
 }
 
@@ -191,7 +212,7 @@ async function undo(card) {
   if (reply.error === 'auth') dispatch({ type: 'SETUP', reason: 'auth' });
 }
 
-// ---- The list that was read from a photo ----
+// ---- The list that was read ----
 
 /** One per draft, in the same order. The rows stay in place while the person types in them. */
 let rows = [];
@@ -227,7 +248,7 @@ function drawRow({ node, inputs, fix }, draft) {
   find('h3').dataset.wrong = problems.some(({ field }) => field === 'title');
   find('.when').replaceChildren(...unbroken(when));
   find('.when').dataset.wrong = problems.some(({ field }) => field !== 'title');
-  find('.phrase').textContent = draft.phrase && `紙の文字: ${draft.phrase}`;
+  find('.phrase').textContent = draft.phrase && `もとの文字: ${draft.phrase}`;
   find('.notes').replaceChildren(...notes.map((words) => {
     const item = document.createElement('li');
     item.textContent = words;
@@ -262,13 +283,13 @@ function renderList() {
   if (!drafts) {
     rows = [];
     $('drafts').replaceChildren();
-    $('photo').replaceChildren();
+    $('source').replaceChildren();
     return;
   }
   if (!rows.length) {
     rows = drafts.map((_, index) => makeRow(index));
     $('drafts').replaceChildren(...rows.map(({ node }) => node));
-    $('photo-box').open = false;
+    $('source-box').open = false;
   }
   const mayChange = state.name === 'reviewing';
   $('review-lead').textContent = leadOf(drafts, mayChange);
@@ -474,6 +495,26 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) fillLeaf($('today-leaf'), todayInJapan(new Date()));
 });
 
+/** `sw.js` holds what another app shared until this page takes it. */
+async function handedOver() {
+  const { active } = await navigator.serviceWorker.ready;
+  const { port1, port2 } = new MessageChannel();
+  return new Promise((resolve) => {
+    port1.onmessage = ({ data }) => resolve(data);
+    setTimeout(resolve, HANDOVER_MS, null);
+    active.postMessage('take-shared', [port2]);
+  });
+}
+
+function takeShare() {
+  if (location.search !== '?shared') return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (registration) dispatch({ type: 'SEND', request: { action: 'share', content: handedOver() } });
+}
+
+// Without it only sharing is missing, so the page goes on when the browser refuses.
+navigator.serviceWorker?.register('sw.js').catch(() => {});
 for (const event of readAdded().reverse()) addCard(event);
 render();
 takeLink();
+takeShare();
