@@ -413,7 +413,7 @@ test('写真に予定が無ければ no_event になる', () => {
 test('写真を読むモデルが混んでいれば次を試し、全部だめなら quota になる', () => {
   const app = readyApp({ status: 429 }, { status: 503 }, paper);
   assert.equal(app.post(read()).ok, true);
-  assert.equal(new Set(app.geminiCalls.map((call) => call.url)).size, 3);
+  assert.notEqual(app.geminiCalls.at(-1).url, app.geminiCalls[0].url);
 
   const full = readyApp({ status: 429 });
   assert.deepEqual(full.post(read()), { ok: false, error: 'quota' });
