@@ -6,3 +6,4 @@ node_modules/
 private/
 decisions.tsv
 gas/Owner.js
+test/photos/camera/

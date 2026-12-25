@@ -1,0 +1,16 @@
+[
+{"id":"d01","kind":"チラシ","paper":"フリーマーケット。出店の申込の締切","now":"2026-12-25T10:00","events":[{"title":"フリーマーケット","start":"2027-01-31T09:00","end":"2027-01-31T14:00","allDay":false},{"title":"出店","start":"2027-01-15","end":"2027-01-15","allDay":true}]},
+{"id":"d02","kind":"チラシ","paper":"演劇の3公演。開場は30分前","now":"2026-10-20T10:00","events":[{"title":"公演","start":"2026-11-21T19:00","end":"2026-11-21T20:00","allDay":false},{"title":"公演","start":"2026-11-22T13:00","end":"2026-11-22T14:00","allDay":false},{"title":"公演","start":"2026-11-22T17:00","end":"2026-11-22T18:00","allDay":false}]},
+{"id":"d03","kind":"チラシ","paper":"毎週水曜の体験会。日付は書かれていない","now":"2026-12-25T10:00","events":[{"title":"体験","start":"2026-12-30T19:00","end":"2026-12-30T20:00","allDay":false}]},
+{"id":"d04","kind":"チラシ","paper":"日帰りのバス旅行。24時間の書き方","now":"2027-03-01T10:00","events":[{"title":"バス","start":"2027-04-10T06:30","end":"2027-04-10T18:30","allDay":false},{"title":"申込","start":"2027-03-26T17:00","end":"2027-03-26T18:00","allDay":false}]},
+{"id":"d05","kind":"予約票","paper":"整骨院の手書きカード。午前と午後の丸囲み","now":"2026-12-25T10:00","events":[{"title":"整骨","start":"2027-01-12T17:15","end":"2027-01-12T18:15","allDay":false}]},
+{"id":"d06","kind":"予約票","paper":"写真館の予約票と受け取り日","now":"2026-12-25T10:00","events":[{"title":"撮影","start":"2027-01-11T10:00","end":"2027-01-11T11:00","allDay":false},{"title":"受","start":"2027-01-30","end":"2027-01-30","allDay":true}]},
+{"id":"d07","kind":"予約票","paper":"会議室の利用の控え。受付日","now":"2026-12-25T10:00","events":[{"title":"会議室","start":"2027-01-29T13:00","end":"2027-01-29T17:00","allDay":false}]},
+{"id":"d08","kind":"お知らせ","paper":"エレベーターの点検と、済んだ工事","now":"2026-12-25T10:00","events":[{"title":"点検","start":"2027-02-16T09:30","end":"2027-02-16T11:30","allDay":false}]},
+{"id":"d09","kind":"お知らせ","paper":"学童の2月の予定表。年度","now":"2027-01-20T10:00","events":[{"title":"豆まき","start":"2027-02-03T15:30","end":"2027-02-03T16:30","allDay":false},{"title":"お休み保育","start":"2027-02-12","end":"2027-02-12","allDay":true},{"title":"保護者会","start":"2027-02-18T18:30","end":"2027-02-18T19:30","allDay":false},{"title":"作品展","start":"2027-02-22","end":"2027-02-26","allDay":true}]},
+{"id":"d10","kind":"お知らせ","paper":"過ぎた交流会のお知らせ。曜日は今年と合う","now":"2026-12-25T10:00","events":[{"title":"交流会","start":"2026-12-13T14:00","end":"2026-12-13T16:00","allDay":false}]},
+{"id":"d11","kind":"予約票","paper":"時刻に黒いしみ","now":"2026-12-25T10:00","events":[{"title":"面接","date":"2027-01-19","time":null,"endDate":"2027-01-19","endTime":null,"allDay":false}]},
+{"id":"d12","kind":"チラシ","paper":"日の数字に指","now":"2026-12-25T10:00","events":[{"title":"もちつき","date":null,"time":"10:30","endDate":null,"endTime":"12:30","allDay":false}]},
+{"id":"d13","kind":"お知らせ","paper":"3行の表の1行目の日付に反射","now":"2026-12-25T10:00","events":[{"title":"検診","date":null,"time":"09:00","endDate":null,"endTime":"11:00","allDay":false},{"title":"栄養","date":"2027-02-10","time":"13:30","endDate":"2027-02-10","endTime":"15:00","allDay":false},{"title":"離乳食","date":"2027-02-17","time":"10:00","endDate":"2027-02-17","endTime":"11:30","allDay":false}]},
+{"id":"d14","kind":"予約票","paper":"端が切れて、終わりの時刻が写っていない","now":"2026-12-25T10:00","events":[{"title":"レッスン","date":"2027-01-22","time":"18:00","endDate":"2027-01-22","endTime":null,"allDay":false}]}
+]

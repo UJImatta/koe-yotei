@@ -1,0 +1,169 @@
+<!doctype html>
+<meta charset="utf-8">
+<canvas id="view"></canvas>
+<script type="x-shader" id="shader">#version 300 es
+precision highp float;
+uniform sampler2D paper;
+uniform vec2 size, halfPaper, light;
+uniform vec3 center, rx, ry, rz, tint, deskA, deskB;
+uniform float focal, curl, crease, dark, blur, noise, seed;
+uniform vec4 glare;
+uniform int shadow;
+out vec4 color;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
+float smoothNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float height(vec2 p) {
+  float wave = sin(p.x * 2.3 + seed) + 0.6 * sin(p.y * 1.9 + seed * 2.0);
+  float folds = abs(fract(p.y / (halfPaper.y * 2.0 / 3.0) + 0.5) - 0.5);
+  return curl * wave + crease * folds * halfPaper.y + 0.004 * smoothNoise(p * 5.0);
+}
+vec2 toPaper(vec2 pixel) {
+  vec3 ray = vec3((pixel - size / 2.0) / (max(size.x, size.y) / 2.0) / focal, 1.0);
+  vec3 point = ray * dot(center, rz) / dot(ray, rz) - center;
+  vec2 p = vec2(dot(point, rx), dot(point, ry));
+  vec2 slant = vec2(dot(ray, rx), dot(ray, ry)) / dot(ray, rz);
+  return p - slant * height(p);
+}
+float edge(vec2 p) { vec2 d = abs(p) - halfPaper; return max(d.x, d.y); }
+vec3 surface(vec2 p) {
+  float outside = edge(p);
+  if (outside < 0.0) return texture(paper, p / halfPaper * 0.5 + 0.5).rgb;
+  float grain = smoothNoise(vec2(p.x * 3.0, p.y * 60.0)) * 0.6 + smoothNoise(vec2(p.x * 9.0, p.y * 200.0)) * 0.4;
+  return mix(deskA, deskB, grain) * mix(0.45, 1.0, smoothstep(0.0, 0.09, outside));
+}
+float shade(vec2 p) {
+  vec2 e = vec2(0.01, 0.0);
+  vec2 slope = vec2(height(p + e.xy) - height(p - e.xy), height(p + e.yx) - height(p - e.yx)) / 0.02;
+  float bright = 1.0 + dot(slope, light) * 0.9;
+  bright *= mix(1.05, 0.72, smoothstep(0.0, 2.6, distance(p, light * 1.2)));
+  if (shadow == 1) {
+    vec2 q = mat2(0.94, 0.34, -0.34, 0.94) * (p - vec2(0.18, 0.3) * halfPaper.y);
+    vec2 box = abs(q) - vec2(0.3, 0.52) * halfPaper.y;
+    float phone = length(max(box, 0.0)) + min(max(box.x, box.y), 0.0);
+    float arm = max(abs(q.x - 0.25 * halfPaper.y) - 0.2 * halfPaper.y, -q.y);
+    bright *= 1.0 - dark * (1.0 - smoothstep(-0.05, 0.12, min(phone, arm)));
+  } else if (shadow == 2) {
+    bright *= 1.0 - dark * smoothstep(-0.25, 0.25, sin(dot(p, vec2(0.55, 0.83)) * 7.0 + seed));
+  } else if (shadow == 3) {
+    bright *= 1.0 - dark * smoothstep(-0.5, 1.4, dot(p, normalize(vec2(0.8, 0.6))) / halfPaper.y);
+  }
+  return bright;
+}
+void main() {
+  vec2 pixel = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 13; i++) {
+    float turn = float(i) * 2.39996;
+    vec2 p = toPaper(pixel + blur * sqrt(float(i) / 12.0) * vec2(cos(turn), sin(turn)));
+    sum += surface(p);
+  }
+  vec3 lit = sum / 13.0 * shade(toPaper(pixel)) * tint;
+  if (glare.z > 0.0) {
+    vec2 from = (toPaper(pixel) - glare.xy) / (glare.zw * vec2(1.2, 0.85));
+    lit = mix(lit, vec3(1.0), 1.0 - smoothstep(0.85, 1.7, length(from)));
+  }
+  float grain = hash(pixel) + hash(pixel + 17.0) - 1.0;
+  color = vec4(lit + grain * noise, 1.0);
+}
+</script>
+<script>
+const canvas = document.getElementById('view');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true });
+const program = gl.createProgram();
+for (const [type, source] of [
+  [gl.VERTEX_SHADER, '#version 300 es\nin vec2 at; void main() { gl_Position = vec4(at, 0, 1); }'],
+  [gl.FRAGMENT_SHADER, document.getElementById('shader').textContent],
+]) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(program, shader);
+}
+gl.linkProgram(program);
+gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(gl.getAttribLocation(program, 'at'));
+gl.vertexAttribPointer(gl.getAttribLocation(program, 'at'), 2, gl.FLOAT, false, 0, 0);
+
+const FOCAL = 1.55;
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+
+/** Places the paper so that it fills `fill` of the frame, then moves `cut` of its width out of the right side. */
+function place({ yaw, pitch, roll, fill, cut }, half, frame) {
+  const [a, b, c] = [yaw, pitch, roll].map((degrees) => (degrees * Math.PI) / 180);
+  const turn = ([x, y, z]) => {
+    [x, y] = [x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c)];
+    [y, z] = [y * Math.cos(b) - z * Math.sin(b), y * Math.sin(b) + z * Math.cos(b)];
+    return [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)];
+  };
+  const [rx, ry, rz] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(turn);
+  const box = (center) => {
+    const seen = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => {
+      const p = center.map((value, i) => value + rx[i] * u * half[0] + ry[i] * v * half[1]);
+      return [(p[0] / p[2]) * FOCAL, (p[1] / p[2]) * FOCAL];
+    });
+    const side = (i) => [Math.min(...seen.map((p) => p[i])), Math.max(...seen.map((p) => p[i]))];
+    return [side(0), side(1)];
+  };
+  let center = [0, 0, 4];
+  for (let i = 0; i < 40; i++) {
+    const [x, y] = box(center);
+    const wide = Math.max((x[1] - x[0]) / (2 * frame[0]), (y[1] - y[0]) / (2 * frame[1]));
+    center = [
+      center[0] - (((x[0] + x[1]) / 2) * center[2]) / FOCAL,
+      center[1] - (((y[0] + y[1]) / 2) * center[2]) / FOCAL,
+      center[2] * (wide / fill),
+    ];
+  }
+  if (cut) {
+    const [x] = box(center);
+    center[0] += ((frame[0] - x[1] + cut * (x[1] - x[0])) * center[2]) / FOCAL;
+  }
+  return { center, rx, ry, rz };
+}
+
+window.shoot = async ({ picture, shot, landscape }) => {
+  const image = await createImageBitmap(await (await fetch(picture)).blob());
+  const [width, height] = landscape ? [4032, 3024] : [3024, 4032];
+  [canvas.width, canvas.height] = [width, height];
+  gl.viewport(0, 0, width, height);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const longest = Math.max(image.width, image.height);
+  const half = [image.width / longest, image.height / longest];
+  const { center, rx, ry, rz } = place(shot, half, [width / 4032, height / 4032]);
+  const values = {
+    size: [width, height], halfPaper: half, light: shot.light, center, rx, ry, rz, tint: shot.tint,
+    deskA: shot.desk[0], deskB: shot.desk[1], focal: [FOCAL], curl: [shot.curl], crease: [shot.crease],
+    dark: [shot.dark], blur: [shot.blur], noise: [shot.noise], seed: [shot.seed], glare: shot.glare,
+  };
+  for (const [name, value] of Object.entries(values)) {
+    gl[`uniform${value.length}fv`](gl.getUniformLocation(program, name), value);
+  }
+  gl.uniform1i(gl.getUniformLocation(program, 'shadow'), { phone: 1, blind: 2, corner: 3 }[shot.shadow]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // A phone held upright stores the picture on its side and notes the turn in the file.
+  const file = document.createElement('canvas');
+  [file.width, file.height] = [4032, 3024];
+  const context = file.getContext('2d');
+  if (!landscape) {
+    context.translate(0, 3024);
+    context.rotate(-Math.PI / 2);
+  }
+  context.drawImage(canvas, 0, 0);
+  return file.toDataURL('image/jpeg', 0.88).split(',')[1];
+};
+</script>
