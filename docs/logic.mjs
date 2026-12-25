@@ -18,6 +18,8 @@ const SERVER_ERRORS = ['auth', 'not_ready', 'bad_request', 'no_event', 'quota', 
 const EVENT_ID = /^koe[0-9a-f]{32}[0-9]{2}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DOUBTS = ['weekday', 'past', 'meridiem'];
 
 export function isEvent(value) {
   if (!value || typeof value.title !== 'string' || !EVENT_ID.test(value.id)) return false;
@@ -25,15 +27,37 @@ export function isEvent(value) {
   return shape.test(value.start) && shape.test(value.end);
 }
 
+/** null stands for something on the paper that could not be read. */
+function isDraft(value) {
+  if (!value || typeof value.phrase !== 'string' || typeof value.allDay !== 'boolean') return false;
+  if (value.title !== null && typeof value.title !== 'string') return false;
+  if (!Array.isArray(value.doubts) || !value.doubts.every((doubt) => DOUBTS.includes(doubt))) return false;
+  const [day, clock] = [DAY, CLOCK].map((shape) => (part) => part === null || shape.test(part));
+  if (value.allDay && (value.time !== null || value.endTime !== null)) return false;
+  return day(value.date) && day(value.endDate) && clock(value.time) && clock(value.endTime);
+}
+
+const UNEXPECTED = { ok: false, error: 'unexpected' };
+const listOf = (isItem, list) => Array.isArray(list) && list.every(isItem);
+
+/** What each action gives back when it worked. `add` and `save` end in the same shape. */
+const READERS = {
+  add({ transcript, events }) {
+    if (typeof transcript !== 'string' || !listOf(isEvent, events)) return UNEXPECTED;
+    return events.length ? { ok: true, transcript, events } : { ok: false, error: 'no_event' };
+  },
+  read({ drafts }) {
+    if (!listOf(isDraft, drafts)) return UNEXPECTED;
+    return drafts.length ? { ok: true, drafts } : { ok: false, error: 'no_event' };
+  },
+  save: ({ events }) =>
+    (listOf(isEvent, events) && events.length ? { ok: true, transcript: null, events } : UNEXPECTED),
+  undo: () => ({ ok: true }),
+};
+
 export function parseReply(action, reply) {
   if (reply?.ok === false && SERVER_ERRORS.includes(reply.error)) return { ok: false, error: reply.error };
-  if (reply?.ok !== true) return { ok: false, error: 'unexpected' };
-  if (action !== 'add') return { ok: true };
-  const { transcript, events } = reply;
-  if (typeof transcript !== 'string' || !Array.isArray(events) || !events.every(isEvent)) {
-    return { ok: false, error: 'unexpected' };
-  }
-  return events.length ? { ok: true, transcript, events } : { ok: false, error: 'no_event' };
+  return reply?.ok === true ? READERS[action](reply) : UNEXPECTED;
 }
 
 // ---- Listening ----
@@ -186,7 +210,10 @@ export function describeDay(stamp) {
 const longDate = (day, from) =>
   `${day.year === from.year ? '' : `${day.year}年`}${day.month}月${day.date}日(${day.weekday})`;
 
-/** `2027年1月4日(月) 15:00〜16:00`. The year is left out when it is this year. */
+/** `2027年1月4日(月)`. The year is left out when it is this year. */
+export const describeDate = (day, today) => longDate(parts(day), parts(today));
+
+/** `2027年1月4日(月) 15:00〜16:00`. */
 export function describeWhen({ start, end, allDay }, today) {
   const from = parts(start);
   const to = parts(end);
@@ -280,6 +307,59 @@ export const ERRORS = {
   },
 };
 
+/** Where a photo or a list of events needs other words than spoken or typed ones. */
+export const OTHER_ERRORS = {
+  read: {
+    bad_photo: {
+      title: '画像を開けませんでした',
+      detail: '何も送っていません。撮り直すか、別の画像を選んでください。',
+    },
+    bad_request: {
+      title: '写真を受け取れませんでした',
+      detail: '撮り直すか、別の画像を選んでください。話すか文字でも入れられます。',
+    },
+    no_event: {
+      title: '予定が見つかりませんでした',
+      detail: '日付のところがはっきり写るように、近くから撮り直してください。',
+    },
+    quota: {
+      title: '使える回数の上限になりました',
+      detail: 'カレンダーには、まだ何も入れていません。1分ほど待って「もう一度送る」を押してください。だめなら、明日また使えます。',
+      resend: true,
+    },
+    upstream: {
+      title: '写真をうまく読み取れませんでした',
+      detail: 'カレンダーには、まだ何も入れていません。少し待って「もう一度送る」を押してください。',
+      resend: true,
+    },
+    network: {
+      title: 'つながりませんでした',
+      detail: 'カレンダーには、まだ何も入れていません。電波を確かめて「もう一度送る」を押してください。何度もだめなら、登録リンクが古いかもしれません。',
+      resend: true,
+    },
+    timeout: {
+      title: '返事が来ませんでした',
+      detail: 'カレンダーには、まだ何も入れていません。「もう一度送る」を押してください。',
+      resend: true,
+    },
+    unexpected: {
+      title: '返事を読み取れませんでした',
+      detail: 'カレンダーには、まだ何も入れていません。「もう一度送る」を押してください。何度もだめなら、登録リンクが古いかもしれません。',
+      resend: true,
+    },
+  },
+  save: {
+    bad_request: {
+      title: 'うまく受け取れませんでした',
+      detail: '入れられない予定がありました。名前と日時を確かめて、もう一度押してください。',
+    },
+    quota: ERRORS.calendar,
+    upstream: ERRORS.calendar,
+  },
+};
+
+const errorOf = (action, code) => OTHER_ERRORS[action]?.[code] ?? ERRORS[code];
+
 export const SETUP_REASONS = {
   first: {
     title: 'この端末を登録します',
@@ -318,12 +398,16 @@ export function statusOf(state) {
       }
       return SENDING;
     case 'sending':
-      return SENDING;
+      return state.request.action === 'read' ? READING : SENDING;
+    case 'reviewing':
+      if (state.refused) return { title: 'まだ入れていません', detail: state.refused };
+      return { title: `${state.drafts.length}件の予定を読み取りました`, detail: '' };
     case 'done':
       return { title: `${state.ids.length}件の予定を入れました`, detail: '違っていたら「取り消す」を押してください。' };
     case 'error':
-      return ERRORS[state.code];
+      return errorOf(state.action, state.code);
     default:
+      if (state.notice === 'gave_up') return GAVE_UP;
       return {
         title: state.notice === 'registered' ? '登録しました。予定を話してください' : '押して、予定を話してください',
         detail: '話し終わると、そのままカレンダーに入ります。',
@@ -332,20 +416,32 @@ export function statusOf(state) {
 }
 
 const SENDING = { title: 'カレンダーに入れています', detail: '数秒から十数秒かかります。' };
+const READING = { title: '写真を読み取っています', detail: 'カレンダーに入れる前に、一覧で確かめられます。' };
+const GAVE_UP = {
+  title: '送り直すのをやめました',
+  detail: 'もう入った予定があるかもしれません。カレンダーを確かめてください。',
+};
 
 // ---- Screen states ----
 //
 // setup     { reason, candidate }   candidate is the new registration when reason is 'link' or 'replace'
 // idle      { notice }
 // recording { step }                'opening', 'listening' or 'closing'
-// sending   { request }             { requestId, audio } or { requestId, text }
-// done      { transcript, ids }
-// error     { code, request }       request is null when sending again would not help
+// sending   { request, drafts }
+// reviewing { requestId, drafts, refused }   refused says why the last press of the button saved nothing
+// done      { transcript, ids }     transcript is null when the events came from a photo
+// error     { action, code, request, drafts }   request is null when sending again would not help
+//
+// request is { action: 'add', requestId, audio or text }, { action: 'read', file } or
+// { action: 'save', requestId, events }.
+// A state with drafts shows the list. Only `reviewing` lets the person change it, because once a save
+// was sent, part of it may be in the calendar. drafts is null when there is no list.
 
 const setup = (_, { reason, candidate = null }) => ({ name: 'setup', reason, candidate });
 const idle = (notice) => () => ({ name: 'idle', notice });
-const send = (_, { request }) => ({ name: 'sending', request });
+const send = (_, { request }) => ({ name: 'sending', request, drafts: null });
 const step = (name) => () => ({ name: 'recording', step: name });
+const review = ({ requestId, drafts }, refused) => ({ name: 'reviewing', requestId, drafts, refused });
 
 const waiting = { START: step('opening'), SEND: send, SETUP: setup };
 
@@ -355,20 +451,33 @@ const TRANSITIONS = {
   done: waiting,
   error: {
     ...waiting,
-    RESEND: (state) => (state.request ? { name: 'sending', request: state.request } : state),
+    RESEND: (state) => (state.request ? { name: 'sending', request: state.request, drafts: state.drafts } : state),
+    DISCARD: (state) => (state.drafts ? idle('gave_up')() : state),
   },
   recording: {
     LISTENING: step('listening'),
     CLOSING: step('closing'),
     CANCELLED: idle(null),
     SEND: send,
-    FAILED: (_, { code }) => ({ name: 'error', code, request: null }),
+    FAILED: (_, { code }) => ({ name: 'error', action: 'add', code, request: null, drafts: null }),
+  },
+  reviewing: {
+    CHANGED: ({ requestId }, { drafts }) => review({ requestId, drafts }, null),
+    REFUSED: (state, { drafts, words }) => review({ ...state, drafts }, words),
+    SAVE: ({ requestId, drafts }, { events }) =>
+      ({ name: 'sending', request: { action: 'save', requestId, events }, drafts }),
+    DISCARD: idle(null),
   },
   sending: {
+    READ: (_, read) => review(read, null),
     ADDED: (_, { transcript, events }) => ({ name: 'done', transcript, ids: events.map((event) => event.id) }),
-    FAILED: ({ request }, { code }) => {
+    FAILED: ({ request, drafts }, { code }) => {
       if (code === 'auth') return { name: 'setup', reason: 'auth', candidate: null };
-      return { name: 'error', code, request: ERRORS[code].resend ? request : null };
+      const { action, requestId } = request;
+      const { detail, resend } = errorOf(action, code);
+      // Refused as a whole before anything was written, so the list may be corrected again.
+      if (drafts && !resend) return review({ requestId, drafts }, detail);
+      return { name: 'error', action, code, request: resend ? request : null, drafts };
     },
   },
 };
