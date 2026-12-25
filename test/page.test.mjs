@@ -1,6 +1,7 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -9,7 +10,7 @@ import { segments, withExif } from '../tools/photos/exif.mjs';
 
 const DOCS = path.join(import.meta.dirname, '..', 'docs');
 const SITE = 'https://voice.test/';
-const TYPES = { html: 'text/html', mjs: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png' };
+const TYPES = { html: 'text/html', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png' };
 const KEY = 'k'.repeat(40);
 const REGISTRATION = `AKfycb_1.${KEY}`;
 const PAPER = path.join(import.meta.dirname, 'photos', 'images', 'g01.jpg');
@@ -32,7 +33,18 @@ const [browser, skip] = await chromium
     if (/is not found/.test(error.message)) return [null, 'この PC に Chrome がありません'];
     throw error;
   });
+// 共有の受け渡し役は、作りものの住所では動かない。GitHub Pages と同じく、POST は断る。
+const server = http.createServer((request, response) => {
+  const name = new URL(request.url, 'http://localhost').pathname.replace('/koe-yotei/', '') || 'index.html';
+  const file = path.join(DOCS, name);
+  if (request.method !== 'GET' || !fs.existsSync(file)) return response.writeHead(405).end();
+  response.writeHead(200, { 'content-type': TYPES[name.split('.').pop()] ?? 'application/json' }).end(fs.readFileSync(file));
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const LOCAL = `http://localhost:${server.address().port}/koe-yotei/`;
+
 after(async () => {
+  server.close();
   await browser?.close();
   fs.rmSync(folder, { recursive: true });
 });
@@ -53,7 +65,7 @@ const answering = (drafts) => (body) => ({
   undo: () => ({ ok: true }),
 })[body.action]();
 
-async function open({ reply = answering(TWO_AND_A_GAP), registered = true, hash = '', camera = false } = {}) {
+async function open({ reply = answering(TWO_AND_A_GAP), registered = true, hash = '', camera = false, site = SITE } = {}) {
   const context = await browser.newContext({
     viewport: { width: 360, height: 640 },
     locale: 'ja-JP',
@@ -61,7 +73,7 @@ async function open({ reply = answering(TWO_AND_A_GAP), registered = true, hash 
     storageState: {
       cookies: [],
       origins: registered
-        ? [{ origin: new URL(SITE).origin, localStorage: [{ name: 'koe-yotei.registration', value: REGISTRATION }] }]
+        ? [{ origin: new URL(site).origin, localStorage: [{ name: 'koe-yotei.registration', value: REGISTRATION }] }]
         : [],
     },
   });
@@ -84,7 +96,7 @@ async function open({ reply = answering(TWO_AND_A_GAP), registered = true, hash 
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (line) => { if (/Content Security Policy/.test(line.text())) errors.push(line.text()); });
-  await page.goto(SITE + hash);
+  await page.goto(site + hash);
 
   return {
     page,
@@ -100,6 +112,17 @@ async function open({ reply = answering(TWO_AND_A_GAP), registered = true, hash 
       ]);
       await chooser.setFiles(file);
       return chooser;
+    },
+    /** Sends what Android sends when another app shares something, and waits for the page that takes it. */
+    async share({ files = [], ...words }) {
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.goto('about:blank');
+      const fields = Object.keys(words).map((name) => `<textarea name="${name}"></textarea>`).join('');
+      await page.setContent(`<form method="post" enctype="multipart/form-data" action="${LOCAL}share">${fields}<input type="file" name="picture" multiple><button>共有</button></form>`);
+      for (const [name, value] of Object.entries(words)) await page.fill(`[name=${name}]`, value);
+      await page.setInputFiles('input', files);
+      await page.click('button');
+      await page.waitForURL(LOCAL);
     },
     async close() {
       const focus = await page.evaluate(() => {
@@ -162,8 +185,8 @@ describe('画面', { skip, concurrency: true }, () => {
     await app.waitFor('reviewing');
     assert.equal(await app.status(), '3件の予定を読み取りました');
     assert.equal(await app.page.locator(':focus').textContent(), '読み取った予定');
-    assert.match(await app.row(1).textContent(), /紙の文字: 1月□日\(火\) 10:00〜11:30/);
-    assert.match(await app.row(2).textContent(), /紙の曜日と合いません/);
+    assert.match(await app.row(1).textContent(), /もとの文字: 1月□日\(火\) 10:00〜11:30/);
+    assert.match(await app.row(2).textContent(), /書いてある曜日と合いません/);
 
     assert.equal(await app.row(0).getByLabel('始まりの日').isVisible(), false);
     await app.row(1).getByLabel('始まりの日').fill('2027-01-19');
@@ -273,6 +296,78 @@ describe('画面', { skip, concurrency: true }, () => {
       await app.page.waitForFunction(() => document.querySelector('#status-title').textContent === '予定が見つかりませんでした');
       assert.equal(app.sent.length, count);
     }
+    await app.close();
+  });
+
+  it('ほかのアプリから共有された画像は、位置情報を落として読み、一覧に出すだけにする', async () => {
+    const app = await open({ site: LOCAL });
+    const buffer = withExif(fs.readFileSync(PAPER), 1);
+    await app.share({ title: '', text: '', files: { name: 'Screenshot.jpg', mimeType: 'image/jpeg', buffer } });
+    await app.waitFor('reviewing');
+    const [{ action, photo, shared }, ...others] = app.bodies();
+    assert.deepEqual([action, shared], ['read', true]);
+    assert.deepEqual(others, []);
+    assert.ok(!segments(Buffer.from(photo.data, 'base64')).includes('Exif'));
+    assert.equal(await app.page.locator('#source-name').textContent(), '共有した画像を見る');
+    assert.equal(await app.page.locator('canvas').count(), 1);
+    await app.close();
+  });
+
+  it('共有された文章は、件名とつなげて読み、一覧から見返せる。HTML としては扱わない', async () => {
+    const app = await open({ site: LOCAL });
+    await app.share({ title: '打ち合わせ', text: '1月8日(金)15時から<img src=x>', url: '' });
+    await app.waitFor('reviewing');
+    assert.deepEqual(app.bodies(), [{ key: KEY, action: 'read', text: '打ち合わせ\n1月8日(金)15時から<img src=x>' }]);
+    await app.page.getByText('共有した文章を見る').click();
+    assert.equal(await app.page.locator('#source').innerText(), '打ち合わせ\n1月8日(金)15時から<img src=x>');
+    await app.page.reload();
+    await app.waitFor('idle');
+    assert.equal(app.sent.length, 1);
+    await app.close();
+  });
+
+  it('2枚以上、長すぎる文章、空の共有は、何も送らずに理由を出す', async () => {
+    const app = await open({ site: LOCAL });
+    for (const [content, title] of [
+      [{ files: [PAPER, PAPER.replace('g01', 'g02')] }, '一度に読めるのは1枚です'],
+      [{ text: 'あ'.repeat(5001) }, '文章が長すぎます'],
+      [{ text: ' ' }, '共有されたものを受け取れませんでした'],
+    ]) {
+      await app.share(content);
+      await app.waitFor('error');
+      assert.equal(await app.status(), title);
+      assert.equal(await app.page.getByRole('button', { name: 'もう一度送る' }).isVisible(), false);
+    }
+    assert.deepEqual(app.sent, []);
+    await app.close();
+  });
+
+  it('渡されるはずのものがもう無ければ、待ち続けずに共有し直しを頼む', async () => {
+    const app = await open({ site: LOCAL });
+    await app.page.evaluate(() => navigator.serviceWorker.ready);
+    await app.page.goto(`${LOCAL}?shared`);
+    await app.waitFor('error');
+    assert.equal(await app.status(), '共有されたものを受け取れませんでした');
+    assert.deepEqual(app.sent, []);
+    await app.close();
+  });
+
+  it('共有の読み取りに失敗しても、共有し直さずに送り直せる', async () => {
+    const answer = answering(TWO_AND_A_GAP);
+    const app = await open({ site: LOCAL, reply: (body, count) => (count === 1 ? 'offline' : answer(body)) });
+    await app.share({ text: '1月13日 10時 体操' });
+    await app.waitFor('error');
+    await app.page.getByRole('button', { name: 'もう一度送る' }).click();
+    await app.waitFor('reviewing');
+    assert.equal(app.sent[1], app.sent[0]);
+    await app.close();
+  });
+
+  it('登録していない端末に共有しても、何も送らずに登録を求める', async () => {
+    const app = await open({ site: LOCAL, registered: false });
+    await app.share({ text: '1月13日 10時 体操' });
+    await app.waitFor('setup');
+    assert.deepEqual(app.sent, []);
     await app.close();
   });
 

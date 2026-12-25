@@ -19,7 +19,7 @@ const EVENT_ID = /^koe[0-9a-f]{32}[0-9]{2}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DOUBTS = ['undated', 'weekday', 'past', 'endUndated', 'meridiem', 'endMeridiem'];
+const DOUBTS = ['relative', 'undated', 'weekday', 'past', 'endUndated', 'meridiem', 'endMeridiem'];
 
 export function isEvent(value) {
   if (!value || typeof value.title !== 'string' || !EVENT_ID.test(value.id)) return false;
@@ -324,7 +324,7 @@ export const ERRORS_BY_ACTION = {
       resend: true,
     },
     upstream: {
-      title: '写真をうまく読み取れませんでした',
+      title: 'うまく読み取れませんでした',
       detail: 'カレンダーには、まだ何も入れていません。少し待って「もう一度送る」を押してください。',
       resend: true,
     },
@@ -344,6 +344,32 @@ export const ERRORS_BY_ACTION = {
       resend: true,
     },
   },
+  share: {
+    bad_photo: {
+      title: '画像を開けませんでした',
+      detail: '何も送っていません。スクショを撮って、もう一度共有してください。',
+    },
+    bad_request: {
+      title: '共有されたものを受け取れませんでした',
+      detail: '別の画像か文章で、もう一度共有してください。話すか文字でも入れられます。',
+    },
+    lost_share: {
+      title: '共有されたものを受け取れませんでした',
+      detail: '何も送っていません。元のアプリに戻って、もう一度共有してください。',
+    },
+    many_pictures: {
+      title: '一度に読めるのは1枚です',
+      detail: '何も送っていません。元のアプリに戻って、1枚ずつ共有してください。',
+    },
+    long_text: {
+      title: '文章が長すぎます',
+      detail: '何も送っていません。予定のところだけを選ぶか、スクショを撮って共有してください。',
+    },
+    no_event: {
+      title: '予定が見つかりませんでした',
+      detail: '日付の書かれたところを、もう一度共有してください。',
+    },
+  },
   save: {
     bad_request: {
       title: 'うまく受け取れませんでした',
@@ -354,7 +380,8 @@ export const ERRORS_BY_ACTION = {
   },
 };
 
-const errorOf = (action, code) => ERRORS_BY_ACTION[action]?.[code] ?? ERRORS[code];
+const errorOf = (action, code) =>
+  ERRORS_BY_ACTION[action]?.[code] ?? (action === 'share' ? ERRORS_BY_ACTION.read[code] : null) ?? ERRORS[code];
 
 export const SETUP_REASONS = {
   first: {
@@ -394,7 +421,7 @@ export function statusOf(state) {
       }
       return SENDING;
     case 'sending':
-      return state.request.action === 'read' ? READING : SENDING;
+      return READING[state.request.action] ?? SENDING;
     case 'reviewing':
       if (state.refused) return { title: 'まだ入れていません', detail: state.refused };
       return { title: `${state.drafts.length}件の予定を読み取りました`, detail: '' };
@@ -412,7 +439,10 @@ export function statusOf(state) {
 }
 
 const SENDING = { title: 'カレンダーに入れています', detail: '数秒から十数秒かかります。' };
-const READING = { title: '写真を読み取っています', detail: 'カレンダーに入れる前に、一覧で確かめられます。' };
+const READING = {
+  read: { title: '写真を読み取っています', detail: 'カレンダーに入れる前に、一覧で確かめられます。' },
+  share: { title: '共有されたものを読み取っています', detail: 'カレンダーに入れる前に、一覧で確かめられます。' },
+};
 const GAVE_UP = {
   title: '送り直すのをやめました',
   detail: 'もう入った予定があるかもしれません。カレンダーを確かめてください。',
@@ -428,8 +458,8 @@ const GAVE_UP = {
 // done      { transcript, ids }     transcript is null when the events came from a photo
 // error     { action, code, request, drafts }   request is null when sending again would not help
 //
-// request is { action: 'add', requestId, audio or text }, { action: 'read', file } or
-// { action: 'save', requestId, events }.
+// request is { action: 'add', requestId, audio or text }, { action: 'read', file },
+// { action: 'share', content } with a promise of { files, text }, or { action: 'save', requestId, events }.
 // A state with drafts shows the list. Only `reviewing` lets the person change it, because once a save
 // was sent, part of it may be in the calendar. drafts is null when there is no list.
 

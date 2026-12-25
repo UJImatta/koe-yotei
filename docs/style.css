@@ -162,11 +162,12 @@ blockquote::after { content: "」"; }
 .event[data-undo="undone"] :is(.leaf, h3, .when) { opacity: 0.55; }
 .event[data-undo="undone"] :is(h3, .when) { text-decoration: line-through; }
 
-/* ---- The list that was read from a photo ---- */
+/* ---- The list that was read ---- */
 
 #review-lead { margin-top: 4px; }
 #review .note { margin-top: 4px; }
 summary { width: fit-content; min-height: 44px; padding: 10px 0; line-height: 24px; font-size: 15px; font-weight: 600; cursor: pointer; }
+#source p { max-height: 50vh; overflow: auto; padding: 12px; border: 1px solid var(--rule); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 canvas { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; }
 fieldset { margin: 0; padding: 0; border: 0; }
 #review .events { margin-top: 4px; }

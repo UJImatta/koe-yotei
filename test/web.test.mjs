@@ -331,6 +331,23 @@ test('流れ: 一覧があるあいだは、別のことを始めない', () => 
   for (const event of [START, SEND, READ, { type: 'SETUP', reason: 'replace' }]) assert.equal(transition(list, event), list);
 });
 
+const SHARE = { type: 'SEND', request: { action: 'share', content: Promise.resolve(null) } };
+
+test('共有の失敗にも、何をすればよいかが書いてあり、撮り直しは勧めない', () => {
+  const codes = [
+    'not_ready', 'bad_request', 'no_event', 'quota', 'upstream', 'network', 'timeout', 'unexpected',
+    'bad_photo', 'lost_share', 'many_pictures', 'long_text',
+  ];
+  for (const code of codes) {
+    const state = run(firstState(true), SHARE, failed(code));
+    const { title, detail } = statusOf(state);
+    assert.ok(title && detail, code);
+    assert.equal(detail.includes('もう一度送る'), state.request !== null, code);
+    assert.ok(!/撮り直/.test(title + detail), code);
+  }
+  assert.match(statusOf(run(firstState(true), SHARE)).title, /共有/);
+});
+
 test('写真と一覧の失敗にも、何をすればよいかが書いてある', () => {
   const codes = ['not_ready', 'bad_request', 'no_event', 'quota', 'upstream', 'calendar', 'network', 'timeout', 'unexpected', 'bad_photo'];
   for (const code of codes) {

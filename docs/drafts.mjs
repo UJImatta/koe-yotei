@@ -1,6 +1,6 @@
 import { describeDate, describeWhen } from './logic.mjs';
 
-// ---- The list of events that were read from a photo ----
+// ---- The list of events that were read ----
 //
 // A draft on the list is what the server read, plus
 //   unread              the fields that arrived empty although the paper has them
@@ -27,25 +27,25 @@ export function newDraft(read) {
 
 const WORDS = {
   title: {
-    unread: '名前が読めませんでした。紙を見て入れてください',
+    unread: '名前が読めませんでした。もとを見て入れてください',
     empty: '予定の名前を入れてください',
   },
   date: {
-    unread: '日付が読めませんでした。紙を見て入れてください',
+    unread: '日付が読めませんでした。もとを見て入れてください',
     empty: '始まりの日を入れてください',
     impossible: '年は4けたで入れてください',
   },
   time: {
-    unread: '時刻が読めませんでした。紙を見て入れてください',
+    unread: '時刻が読めませんでした。もとを見て入れてください',
     empty: '始まりの時刻を入れてください',
   },
   endDate: {
-    unread: '終わりの日が読めませんでした。紙を見て入れてください',
+    unread: '終わりの日が読めませんでした。もとを見て入れてください',
     empty: '終わりの日を入れてください',
     impossible: '終わりの日が、始まりの日より前です',
   },
   endTime: {
-    unread: '終わりの時刻が読めませんでした。紙を見て入れてください',
+    unread: '終わりの時刻が読めませんでした。もとを見て入れてください',
     empty: '終わりの時刻を入れてください',
     impossible: '終わりが始まりより後になっていません。日付か時刻を直してください',
   },
@@ -77,13 +77,14 @@ export function problemsOf(draft) {
 // ---- What to check, although there is a value ----
 
 const NOTES = {
-  weekday: '紙の曜日と合いません。日付を確かめてください',
+  weekday: '書いてある曜日と合いません。日付を確かめてください',
   past: '過ぎた日です。日付を確かめてください',
-  undated: '紙に月か日がなく、次に来る日にしました。日付を確かめてください',
-  endUndated: '紙に終わりの月がなく、翌月にしました。終わりの日を確かめてください',
-  meridiem: '午前か午後か、紙に書いてありません。時刻を確かめてください',
-  endMeridiem: '終わりが午前か午後か、紙に書いてありません。終わりの時刻を確かめてください',
-  hour: '終わりは1時間後にしました。紙と違えば直してください',
+  relative: '「明日」や「来週」などを日付に直しました。日付を確かめてください',
+  undated: '月か日が書いてなく、次に来る日にしました。日付を確かめてください',
+  endUndated: '終わりの月が書いてなく、翌月にしました。終わりの日を確かめてください',
+  meridiem: '午前か午後か、書いてありません。時刻を確かめてください',
+  endMeridiem: '終わりが午前か午後か、書いてありません。終わりの時刻を確かめてください',
+  hour: '終わりは1時間後にしました。違えば直してください',
 };
 const CLOCK_DOUBTS = ['meridiem', 'endMeridiem', 'hour'];
 
@@ -91,6 +92,7 @@ const CLOCK_DOUBTS = ['meridiem', 'endMeridiem', 'hour'];
 const SUBJECTS = {
   weekday: 'date',
   past: 'date',
+  relative: 'date',
   undated: 'date',
   endUndated: 'endDate',
   meridiem: 'time',
@@ -184,5 +186,5 @@ export function leadOf(drafts, mayChange) {
   if (!mayChange) return '送った内容です。いまは直せません。';
   const count = drafts.filter((draft) => draft.chosen && problemsOf(draft).length > 0).length;
   if (count) return `直さないと入れられない予定が、あと${count}件あります。`;
-  return '紙と見比べて、違えば直してください。';
+  return 'もとと見比べて、違えば直してください。';
 }

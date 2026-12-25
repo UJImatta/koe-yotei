@@ -2,7 +2,7 @@
 
 # 声の予定
 
-ボタンを押して話すと、Googleカレンダーに予定が入る自分専用ツールです。チラシや予約票の写真からも入れられます。スマホでもPCでも同じ画面を使います。
+ボタンを押して話すと、Googleカレンダーに予定が入る自分専用ツールです。チラシや予約票の写真、ほかのアプリから共有した画像と文章からも入れられます。スマホでもPCでも同じ画面を使います。
 
 画面: https://ujimatta.github.io/koe-yotei/ (登録リンクを持つ端末だけが使えます)
 
@@ -19,6 +19,8 @@
 3. 読み取った予定を一覧に出します。読めなかったところは空のまま赤く出します。
 4. 直したり外したりして「入れる」を押すと、まとめてカレンダーに入ります。押すまでは何も入りません。
 
+Android では、ホーム画面に追加すると、ほかのアプリの「共有」から画像と文章を送れます。送ったものも、同じ一覧で確かめてから入れます。
+
 Gemini は無料枠を使います。[無料枠の規約](https://ai.google.dev/gemini-api/terms)では、送った内容が Google の製品の改善に使われ、人が読むこともあります。氏名、番号、病気のことなどは、隠して撮ってください。
 
 ツールの権限は、自分で作ったカレンダーにしか届きません。ほかの予定は読むことも変えることもできません。
@@ -33,11 +35,15 @@ node tools/eval.mjs gold                  # 50の例文を文字で解かせる(
 node tools/eval.mjs gold --audio <folder>  # <番号>.wav を音声で解かせる
 node tools/photos/eval.mjs gold           # 架空の写真30枚を読ませる
 node tools/photos/eval.mjs hidden         # 一部が隠れた8枚で、推測で埋めないかを見る
+node tools/photos/eval.mjs share          # 共有される画面と文章18件を読ませる
+node tools/photos/eval.mjs gold --shared  # 架空の写真30枚を、共有されたものとして読ませる
 node tools/photos/make.mjs [番号...]      # 架空の紙から写真を作り直す(Chrome を使う)
 ```
 
+同じ問いには、`test/.eval-cache/` に取ってある前の答えを使います。測り直すときは、このフォルダを空にしてください。
+
 正解の `test/gold.json` は、読み取りを作る前の最初のコミットで固定しました。結果は `test/results-*.json` にあります。
-写真の正解 `test/photos/gold.json` と `hidden.json` も、同じように先に固定しました。指示文の調整には `dev.json` だけを使います。写真はすべて架空の紙です。
+写真の正解 `test/photos/gold.json` と `hidden.json`、共有の正解 `share.json` も、同じように先に固定しました。指示文の調整には `dev.json` と `share-dev.json` だけを使います。紙、画面、会話はすべて架空です。
 
 ## 用意のしかた
 

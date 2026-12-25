@@ -161,7 +161,7 @@ test('写真は、件数と日時が全部合ったものだけを正解にす�
   const { status, output } = run();
   assert.equal(status, 0);
   assert.deepEqual(results().filter(({ pass }) => pass).map(({ id }) => id), ['right', 'reordered']);
-  assert.match(output, /6枚中 2枚 \(不正解 4枚、未実施 0枚\)/);
+  assert.match(output, /6件中 2件 \(不正解 4件、未実施 0件\)/);
   assert.match(output, /読めるところを空けた: 1か所 leftEmpty 市のendTime/);
 });
 

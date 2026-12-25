@@ -1,4 +1,4 @@
-// 架空の紙を、スマホで斜めから撮ったような写真にする。
+// 架空の紙を、スマホで斜めから撮ったような写真にする。架空の画面は、スクショのまま使う。
 //   node tools/photos/make.mjs [番号...]
 // test/photos/camera/ に元の写真(位置情報つき、リポジトリに入れない)、
 // test/photos/images/ に画面が実際に送る形(docs/photo.mjs で縮めたもの)を書く。
@@ -7,6 +7,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { segments, withExif } from './exif.mjs';
 import { PAPERS, SHOTS } from './papers.mjs';
+import { SCREENS } from './screens.mjs';
 
 const root = path.join(import.meta.dirname, '..', '..');
 const at = (...parts) => path.join(root, ...parts);
@@ -46,6 +47,27 @@ function shotOf(id) {
   };
 }
 
+async function shrinkLikeThePage(page, bytes) {
+  return Buffer.from(await page.evaluate(async (data) => {
+    const { shrink } = await import('/docs/photo.mjs');
+    const file = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+    return (await shrink(new File([file], 'photo'))).photo.data;
+  }, bytes.toString('base64')), 'base64');
+}
+
+async function makeScreen(id, browser) {
+  const screen = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625 });
+  await screen.setContent(`<!doctype html><html lang="ja"><style>${BASE}</style><body>${SCREENS[id]}</body></html>`);
+  const picture = await screen.screenshot();
+  await screen.close();
+  const page = await browser.newPage();
+  await page.goto(`${SITE}tools/photos/camera.html`);
+  const sent = await shrinkLikeThePage(page, picture);
+  await page.close();
+  fs.writeFileSync(at('test/photos/images', `${id}.jpg`), sent);
+  console.log(`${id} 画面 ${Math.round(sent.length / 1024)}KB`);
+}
+
 async function make(id, browser) {
   const { size, html } = PAPERS[id];
   const paperPage = await browser.newPage({ viewport: size, deviceScaleFactor: 2 });
@@ -68,11 +90,7 @@ async function make(id, browser) {
   const photo = withExif(jpeg, landscape ? 1 : 6);
   fs.writeFileSync(at('test/photos/camera', `${id}.jpg`), photo);
 
-  const sent = Buffer.from(await cameraPage.evaluate(async (data) => {
-    const { shrink } = await import('/docs/photo.mjs');
-    const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
-    return (await shrink(new File([bytes], 'photo.jpg', { type: 'image/jpeg' }))).photo.data;
-  }, photo.toString('base64')), 'base64');
+  const sent = await shrinkLikeThePage(cameraPage, photo);
   await cameraPage.close();
   if (!segments(photo).includes('Exif') || segments(sent).includes('Exif')) throw new Error(`${id}: 付帯情報の確認に失敗`);
   fs.writeFileSync(at('test/photos/images', `${id}.jpg`), sent);
@@ -80,7 +98,7 @@ async function make(id, browser) {
 }
 
 const wanted = process.argv.slice(2);
-const ids = Object.keys(PAPERS).filter((id) => !wanted.length || wanted.includes(id));
+const ids = Object.keys({ ...PAPERS, ...SCREENS }).filter((id) => !wanted.length || wanted.includes(id));
 for (const folder of ['camera', 'images']) fs.mkdirSync(at('test/photos', folder), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -92,7 +110,7 @@ try {
     for (let id = ids.shift(); id; id = ids.shift()) {
       const own = await browser.newContext({ deviceScaleFactor: 1 });
       await own.route(`${SITE}**`, site);
-      await make(id, { newPage: async (options) => (options ? browser.newPage(options) : own.newPage()) });
+      await (id in SCREENS ? makeScreen : make)(id, { newPage: async (options) => (options ? browser.newPage(options) : own.newPage()) });
       await own.close();
     }
   }));

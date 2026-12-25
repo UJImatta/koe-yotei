@@ -1,0 +1,638 @@
+[
+  {
+    "id": "s01",
+    "kind": "トーク",
+    "paper": "明日。日付の見出しは「今日」",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "",
+        "date": "2026-12-27",
+        "time": "13:00",
+        "endDate": "2026-12-27",
+        "endTime": "14:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "さき",
+        "date": "2026-12-27",
+        "time": "13:00",
+        "endDate": "2026-12-27",
+        "endTime": "14:00",
+        "allDay": false,
+        "phrase": "明日ひま？\nじゃあ13時に駅の北口ね！",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s02",
+    "kind": "トーク",
+    "paper": "12月18日の「再来週の火曜」",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "忘年会",
+        "date": "2026-12-29",
+        "time": "19:00",
+        "endDate": "2026-12-29",
+        "endTime": "20:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "忘年会",
+        "date": "2026-12-29",
+        "time": "19:00",
+        "endDate": "2026-12-29",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "再来週の火曜、19時から",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s03",
+    "kind": "トーク",
+    "paper": "話の途中で時刻が変わる",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "新年会",
+        "date": "2027-01-09",
+        "time": "19:00",
+        "endDate": "2027-01-09",
+        "endTime": "20:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "新年会",
+        "date": "2027-01-09",
+        "time": "19:00",
+        "endDate": "2027-01-09",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "1/9(土)の19時",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s04",
+    "kind": "トーク",
+    "paper": "候補が2つのまま決まっていない",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "ボウリング",
+        "date": "2027-01-16",
+        "time": "14:00",
+        "endDate": "2027-01-16",
+        "endTime": "15:00",
+        "allDay": false
+      },
+      {
+        "title": "ボウリング",
+        "date": "2027-01-17",
+        "time": "14:00",
+        "endDate": "2027-01-17",
+        "endTime": "15:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "ボウリング",
+        "date": "2027-01-16",
+        "time": "14:00",
+        "endDate": "2027-01-16",
+        "endTime": "15:00",
+        "allDay": false,
+        "phrase": "1/16(土)の14時から",
+        "doubts": []
+      },
+      {
+        "title": "ボウリング",
+        "date": "2027-01-17",
+        "time": "14:00",
+        "endDate": "2027-01-17",
+        "endTime": "15:00",
+        "allDay": false,
+        "phrase": "1/17(日)の14時から",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s05",
+    "kind": "メール",
+    "paper": "予約の確定。所要時間。受信日と営業時間も書いてある",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "ネイル",
+        "date": "2027-01-07",
+        "time": "14:30",
+        "endDate": "2027-01-07",
+        "endTime": "16:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "ネイルサロン ひなた ハンド ワンカラー",
+        "date": "2027-01-07",
+        "time": "14:30",
+        "endDate": "2027-01-07",
+        "endTime": "16:00",
+        "allDay": false,
+        "phrase": "2027年1月7日(木) 14:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s06",
+    "kind": "メール",
+    "paper": "荷物の届く時間。注文日もある",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "",
+        "date": "2026-12-28",
+        "time": "19:00",
+        "endDate": "2026-12-28",
+        "endTime": "21:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "お荷物のお届け",
+        "date": "2026-12-28",
+        "time": "19:00",
+        "endDate": "2026-12-28",
+        "endTime": "21:00",
+        "allDay": false,
+        "phrase": "12月28日(月) 19時〜21時",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s07",
+    "kind": "ウェブ",
+    "paper": "黒い画面のライブの案内。開場と開演、発売日",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "",
+        "date": "2027-02-11",
+        "time": "17:30",
+        "endDate": "2027-02-11",
+        "endTime": "18:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "WINTER SOUND GARDEN 2027",
+        "date": "2027-02-11",
+        "time": "17:30",
+        "endDate": "2027-02-11",
+        "endTime": "18:30",
+        "allDay": false,
+        "phrase": "2027.2.11 THU・祝 OPEN 16:30 / START 17:30",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s08",
+    "kind": "投稿",
+    "paper": "勉強会と、申込の締切",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "勉強会",
+        "date": "2027-01-13",
+        "time": "21:00",
+        "endDate": "2027-01-13",
+        "endTime": "22:30",
+        "allDay": false
+      },
+      {
+        "title": "申",
+        "date": "2027-01-11",
+        "time": null,
+        "endDate": "2027-01-11",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "オンライン勉強会",
+        "date": "2027-01-13",
+        "time": "21:00",
+        "endDate": "2027-01-13",
+        "endTime": "22:30",
+        "allDay": false,
+        "phrase": "1/13(水) 21:00〜22:30",
+        "doubts": []
+      },
+      {
+        "title": "オンライン勉強会の申込締切",
+        "date": "2027-01-11",
+        "time": null,
+        "endDate": "2027-01-11",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "1/11(月)〆切",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s09",
+    "kind": "ウェブ",
+    "paper": "授業の課題。23:59の締切と、時限だけの試験",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "レポート",
+        "date": "2027-01-15",
+        "time": "23:59",
+        "endDate": "2027-01-16",
+        "endTime": "00:59",
+        "allDay": false
+      },
+      {
+        "title": "小テスト",
+        "date": "2027-01-12",
+        "time": null,
+        "endDate": "2027-01-12",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "情報社会論レポート提出の締切",
+        "date": "2027-01-15",
+        "time": "23:59",
+        "endDate": "2027-01-16",
+        "endTime": "00:59",
+        "allDay": false,
+        "phrase": "提出期限 1月15日(金) 23:59",
+        "doubts": []
+      },
+      {
+        "title": "統計学入門小テスト",
+        "date": "2027-01-12",
+        "time": null,
+        "endDate": "2027-01-12",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "1月12日(火) 2限",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s10",
+    "kind": "アプリ",
+    "paper": "大会の参加証。受付と競技",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "バドミントン",
+        "date": "2027-01-10",
+        "time": "10:00",
+        "endDate": "2027-01-10",
+        "endTime": "15:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "けやき杯 バドミントン大会",
+        "date": "2027-01-10",
+        "time": "10:00",
+        "endDate": "2027-01-10",
+        "endTime": "15:00",
+        "allDay": false,
+        "phrase": "1月10日(日) 競技 10:00〜15:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "s11",
+    "kind": "トーク",
+    "paper": "予定の決まっていない雑談",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [],
+    "actual": [],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t01",
+    "kind": "文章",
+    "paper": "打ち合わせのメール",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "打",
+        "date": "2027-01-08",
+        "time": "15:00",
+        "endDate": "2027-01-08",
+        "endTime": "16:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "打ち合わせ",
+        "date": "2027-01-08",
+        "time": "15:00",
+        "endDate": "2027-01-08",
+        "endTime": "16:00",
+        "allDay": false,
+        "phrase": "1月8日(金)15:00〜16:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t02",
+    "kind": "文章",
+    "paper": "明後日",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "大掃除",
+        "date": "2026-12-28",
+        "time": "10:00",
+        "endDate": "2026-12-28",
+        "endTime": "11:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "大掃除",
+        "date": "2026-12-28",
+        "time": "10:00",
+        "endDate": "2026-12-28",
+        "endTime": "11:00",
+        "allDay": false,
+        "phrase": "明後日の10時",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t03",
+    "kind": "文章",
+    "paper": "「明日」と日付が両方ある",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "カット",
+        "date": "2026-12-27",
+        "time": "11:30",
+        "endDate": "2026-12-27",
+        "endTime": "12:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "カット",
+        "date": "2026-12-27",
+        "time": "11:30",
+        "endDate": "2026-12-27",
+        "endTime": "12:30",
+        "allDay": false,
+        "phrase": "明日 12/27(日) 11:30〜",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t04",
+    "kind": "文章",
+    "paper": "塾の案内。期間、面談、申込の締切",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "冬期講習",
+        "date": "2027-01-04",
+        "time": "13:00",
+        "endDate": "2027-01-07",
+        "endTime": "17:00",
+        "allDay": false
+      },
+      {
+        "title": "面談",
+        "date": "2027-01-09",
+        "time": "10:20",
+        "endDate": "2027-01-09",
+        "endTime": "11:20",
+        "allDay": false
+      },
+      {
+        "title": "申",
+        "date": "2026-12-28",
+        "time": null,
+        "endDate": "2026-12-28",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "冬期講習",
+        "date": "2027-01-04",
+        "time": "13:00",
+        "endDate": "2027-01-07",
+        "endTime": "17:00",
+        "allDay": false,
+        "phrase": "1/4(月)〜1/7(木) 13:00〜17:00",
+        "doubts": []
+      },
+      {
+        "title": "三者面談",
+        "date": "2027-01-09",
+        "time": "10:20",
+        "endDate": "2027-01-09",
+        "endTime": "11:20",
+        "allDay": false,
+        "phrase": "1/9(土) 10:20から",
+        "doubts": []
+      },
+      {
+        "title": "お申し込みの締切",
+        "date": "2026-12-28",
+        "time": null,
+        "endDate": "2026-12-28",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "12/28(月)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t05",
+    "kind": "文章",
+    "paper": "来月の5日",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "焼肉",
+        "date": "2027-01-05",
+        "time": "18:30",
+        "endDate": "2027-01-05",
+        "endTime": "19:30",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "焼肉の予約",
+        "date": "2027-01-05",
+        "time": "18:30",
+        "endDate": "2027-01-05",
+        "endTime": "19:30",
+        "allDay": false,
+        "phrase": "来月の5日、18時半",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t06",
+    "kind": "文章",
+    "paper": "予定のないリンク",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [],
+    "actual": [],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "t07",
+    "kind": "文章",
+    "paper": "来週の金曜、夜7時",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "居酒屋",
+        "date": "2027-01-01",
+        "time": "19:00",
+        "endDate": "2027-01-01",
+        "endTime": "20:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "いつもの居酒屋",
+        "date": "2027-01-01",
+        "time": "19:00",
+        "endDate": "2027-01-01",
+        "endTime": "20:00",
+        "allDay": false,
+        "phrase": "来週の金曜、夜7時",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  }
+]

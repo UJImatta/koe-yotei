@@ -1,4 +1,5 @@
-// 使い方: node tools/photos/eval.mjs <gold|hidden|dev> [--rpm 12]
+// 使い方: node tools/photos/eval.mjs <gold|hidden|dev|share|share-dev> [--shared] [--rpm 12]
+// --shared を付けると、紙の写真を、ほかのアプリから共有されたものとして読む。
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -6,21 +7,24 @@ import { NoAnswer, ROOT, createGemini, readApiKey, runAll, saveJson, stop } from
 import loadGas from '../load-gas.js';
 
 const DIR = path.join(ROOT, 'test', 'photos');
-const { PHOTO_MODELS, buildPhotoRequest, parsePhoto } = loadGas(['Core.js'])('({ PHOTO_MODELS, buildPhotoRequest, parsePhoto })');
+const { DRAFT_MODELS, buildDraftRequest, parseDrafts } = loadGas(['Core.js'])('({ DRAFT_MODELS, buildDraftRequest, parseDrafts })');
+const SETS = ['gold', 'hidden', 'dev', 'share', 'share-dev'];
 const WHEN = ['date', 'time', 'endDate', 'endTime'];
 
 function readOptions() {
-  const usage = '使い方: node tools/photos/eval.mjs <gold|hidden|dev> [--rpm 12]';
+  const usage = `使い方: node tools/photos/eval.mjs <${SETS.join('|')}> [--shared] [--rpm 12]`;
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, options: { rpm: { type: 'string', default: '12' } } });
+    parsed = parseArgs({ allowPositionals: true, options: { rpm: { type: 'string', default: '12' }, shared: { type: 'boolean', default: false } } });
   } catch {
     stop(usage);
   }
   const { values, positionals } = parsed;
   const rpm = Number(values.rpm);
-  if (positionals.length !== 1 || !['gold', 'hidden', 'dev'].includes(positionals[0]) || !(rpm > 0)) stop(usage);
-  return { set: positionals[0], rpm };
+  if (positionals.length !== 1 || !SETS.includes(positionals[0]) || !(rpm > 0)) stop(usage);
+  const [set] = positionals;
+  if (set.startsWith('share')) return { set, rpm, isShared: true, name: set };
+  return { set, rpm, isShared: values.shared, name: values.shared ? `${set}-shared` : set };
 }
 
 // 読める紙の正解は予定の形、読めないところのある紙の正解は下書きの形で書いてある。
@@ -59,14 +63,14 @@ function judge(expected, actual) {
   };
 }
 
-async function runCase({ id, kind, paper, now, events }, ask) {
+async function runCase({ id, kind, paper, text, now, events }, isShared, ask) {
   const expected = events.map(toDraft);
   const row = { id, kind, paper, now, model: null, expected, actual: null, pass: null, guessed: [], leftEmpty: [] };
-  const photo = { mime: 'image/jpeg', data: fs.readFileSync(path.join(DIR, 'images', `${id}.jpg`)).toString('base64') };
+  const photo = () => ({ mime: 'image/jpeg', data: fs.readFileSync(path.join(DIR, 'images', `${id}.jpg`)).toString('base64') });
   try {
-    const { model, payload } = await ask(PHOTO_MODELS, buildPhotoRequest(photo));
+    const { model, payload } = await ask(DRAFT_MODELS, buildDraftRequest({ ...(text ? { text } : { photo: photo() }), isShared }));
     row.model = model;
-    row.actual = parsePhoto(payload, now);
+    row.actual = parseDrafts(payload, now);
   } catch (error) {
     if (error instanceof NoAnswer) return { ...row, error: error.message };
     if (row.model) return { ...row, pass: false, error: `答えの形が崩れています (${error.message})` };
@@ -89,22 +93,22 @@ function report(rows, resultFile) {
   const notRun = rows.length - passed - failed;
   const guessed = rows.flatMap(({ id, guessed }) => guessed.map((name) => `${id} ${name}`));
   const leftEmpty = rows.flatMap(({ id, leftEmpty }) => leftEmpty.map((name) => `${id} ${name}`));
-  console.log(`\n件数と日時が全部合った写真: ${rows.length}枚中 ${passed}枚 (不正解 ${failed}枚、未実施 ${notRun}枚)`);
+  console.log(`\n件数と日時が全部合ったもの: ${rows.length}件中 ${passed}件 (不正解 ${failed}件、未実施 ${notRun}件)`);
   console.log(`読めないところを埋めた: ${guessed.length}か所 ${guessed.join('、')}`);
   console.log(`読めるところを空けた: ${leftEmpty.length}か所 ${leftEmpty.join('、')}`);
   for (const model of new Set(rows.map((row) => row.model).filter(Boolean))) {
     const used = rows.filter((row) => row.model === model);
-    console.log(`${model}: ${used.length}枚中 ${used.filter(({ pass }) => pass).length}枚正解`);
+    console.log(`${model}: ${used.length}件中 ${used.filter(({ pass }) => pass).length}件正解`);
   }
-  if (notRun) console.log(`未実施の${notRun}枚は、APIの失敗などで答えがなく、正解に数えていません。もう一度実行すると続きから始めます。`);
+  if (notRun) console.log(`未実施の${notRun}件は、APIの失敗などで答えがなく、正解に数えていません。もう一度実行すると続きから始めます。`);
   console.log(`結果: ${path.relative(process.cwd(), resultFile)}`);
   return notRun;
 }
 
-const { set, rpm } = readOptions();
+const { set, rpm, isShared, name } = readOptions();
 const ask = createGemini({ key: readApiKey(), rpm });
 const cases = JSON.parse(fs.readFileSync(path.join(DIR, `${set}.json`), 'utf8'));
-const rows = await runAll(cases, (testCase) => runCase(testCase, ask));
-const resultFile = path.join(DIR, `results-${set}.json`);
+const rows = await runAll(cases, (testCase) => runCase(testCase, isShared, ask));
+const resultFile = path.join(DIR, `results-${name}.json`);
 saveJson(resultFile, rows);
 process.exitCode = report(rows, resultFile) ? 1 : 0;
