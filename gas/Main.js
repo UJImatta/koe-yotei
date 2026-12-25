@@ -28,6 +28,8 @@ function handle_(body) {
   checkKey_(body.key);
   if (body.action === 'setup') return setup_(body);
   if (body.action === 'add') return add_(body);
+  if (body.action === 'read') return read_(body);
+  if (body.action === 'save') return save_(body);
   if (body.action === 'undo') return undo_(body);
   return fail('bad_request');
 }
@@ -58,10 +60,27 @@ function add_(body) {
     cache.put(requestId, settled, RESULT_CACHE_SECONDS);
     const { transcript, events } = JSON.parse(settled);
     if (events.length === 0) fail('no_event');
-    const saved = events.map((event, index) => ({ id: makeEventId(requestId, index), ...event }));
-    insertEvents_(saved.map((event) => toCalendarEvent(event, event.id)));
-    return { ok: true, transcript, events: saved };
+    return { ok: true, transcript, events: insertAll_(requestId, events) };
   });
+}
+
+function read_(body) {
+  const photo = readPhoto(body.photo);
+  const now = now_();
+  const drafts = parsePhoto(askGemini_(PHOTO_MODELS, buildPhotoRequest(photo)), now);
+  if (drafts.length === 0) fail('no_event');
+  return { ok: true, drafts };
+}
+
+function save_(body) {
+  const { requestId, events } = readSaveRequest(body);
+  return withLock_(() => ({ ok: true, events: insertAll_(requestId, events) }));
+}
+
+function insertAll_(requestId, events) {
+  const saved = events.map((event, index) => ({ id: makeEventId(requestId, index), ...event }));
+  insertEvents_(saved.map((event) => toCalendarEvent(event, event.id)));
+  return saved;
 }
 
 function undo_({ id }) {
@@ -77,10 +96,14 @@ function undo_({ id }) {
 }
 
 function understand_({ text, audio }) {
-  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm");
+  const now = now_();
   const transcript = text ?? parseHearing(askGemini_(HEARING_MODELS, buildHearingRequest(audio)));
   if (!transcript) return { transcript, events: [] };
   return { transcript, events: parseReading(askGemini_(READING_MODELS, buildReadingRequest(transcript, now)), now) };
+}
+
+function now_() {
+  return Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm");
 }
 
 function askGemini_(models, request) {

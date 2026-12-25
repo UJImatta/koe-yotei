@@ -21,6 +21,28 @@ function spoken(title, fields) {
   return { phrase: '', title, date: null, time: null, period: 'なし', endPeriod: 'なし', ...fields };
 }
 
+// Gemini が紙から写す1件。書かれていない項目は null で返る。
+function printed(title, fields) {
+  return {
+    phrase: '',
+    title,
+    year: null,
+    month: null,
+    day: null,
+    weekday: null,
+    time: null,
+    period: 'なし',
+    endMonth: null,
+    endDay: null,
+    endTime: null,
+    endPeriod: 'なし',
+    durationMinutes: null,
+    durationDays: null,
+    unreadable: [],
+    ...fields,
+  };
+}
+
 function startApp({ now = '2026-12-25T10:00:00+09:00' } = {}) {
   const properties = new Map();
   const cache = new Map();
@@ -132,4 +154,4 @@ function startApp({ now = '2026-12-25T10:00:00+09:00' } = {}) {
   return app;
 }
 
-module.exports = { startApp, geminiAnswer, geminiText, spoken, KEY, GEMINI_KEY, SECRET_DETAIL };
+module.exports = { startApp, geminiAnswer, geminiText, spoken, printed, KEY, GEMINI_KEY, SECRET_DETAIL };

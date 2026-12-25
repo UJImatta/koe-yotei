@@ -55,8 +55,21 @@
       </div>
     </section>
 
+    <section id="review" aria-labelledby="review-title">
+      <h2 id="review-title" tabindex="-1">読み取った予定</h2>
+      <p id="review-lead"></p>
+      <p id="review-limit" class="note">一度に読み取るのは40件までです。残りは、分けて撮ってください。</p>
+      <details id="photo-box">
+        <summary>撮った写真を見る</summary>
+        <div id="photo"></div>
+      </details>
+      <fieldset id="draft-list" aria-labelledby="review-title">
+        <ul id="drafts" class="events"></ul>
+      </fieldset>
+    </section>
+
     <section id="result" aria-labelledby="result-title">
-      <h2 id="result-title">聞き取った言葉</h2>
+      <h2 id="result-title"></h2>
       <blockquote id="transcript"></blockquote>
       <ul id="result-events" class="events"></ul>
     </section>
@@ -73,8 +86,13 @@
       <p id="status-detail"></p>
     </div>
     <button id="resend" class="on-field" type="button">もう一度送る</button>
+    <button id="save" class="on-field" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+      <span id="save-label"></span>
+    </button>
+    <button id="discard" class="plain" type="button"></button>
 
-    <div class="mic">
+    <div id="talk-mic" class="mic">
       <svg id="ring" viewBox="0 0 200 200" aria-hidden="true">
         <path id="ticks"/>
         <circle id="sweep" cx="100" cy="100" r="88"/>
@@ -91,6 +109,18 @@
     </div>
 
     <button id="cancel" class="plain" type="button">送らずにやめる</button>
+    <div id="photo-entry" class="photo-entry">
+      <button id="take-photo" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5 10 4h4l1.5 2.5H20a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V8A1.5 1.5 0 0 1 4 6.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
+        写真を撮る
+      </button>
+      <button id="choose-photo" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="1.5"/><path d="m3 17.5 5.5-6 4 4.2 2.6-2.5 6 5.6"/><circle cx="16" cy="8.8" r="1.6"/></svg>
+        画像を選ぶ
+      </button>
+      <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      <input id="album" type="file" accept="image/*" hidden>
+    </div>
     <button id="toggle-text" class="plain" type="button" aria-expanded="false" aria-controls="text-form">文字で入れる</button>
     <form id="text-form" hidden>
       <label for="text">入れたい予定</label>
@@ -118,6 +148,35 @@
       <p class="undo-note" role="status" tabindex="-1"></p>
     </div>
     <button class="undo" type="button">取り消す</button>
+  </li>
+</template>
+
+<template id="draft-template">
+  <li class="draft">
+    <label class="pick">
+      <input type="checkbox" data-field="chosen">
+      <span class="leaf" aria-hidden="true"></span>
+    </label>
+    <h3></h3>
+    <button class="fix" type="button"></button>
+    <div class="read">
+      <p class="when"></p>
+      <p class="phrase"></p>
+      <ul class="notes"></ul>
+    </div>
+    <div class="fields" role="group">
+      <label class="wide">予定の名前<input type="text" data-field="title" maxlength="200" autocomplete="off"></label>
+      <p class="problem" data-problem="title"></p>
+      <label class="wide check"><input type="checkbox" data-field="allDay">終日</label>
+      <label>始まりの日<input type="date" data-field="date" max="9999-12-31"></label>
+      <label>始まりの時刻<input type="time" data-field="time"></label>
+      <p class="problem" data-problem="date"></p>
+      <p class="problem" data-problem="time"></p>
+      <label>終わりの日<input type="date" data-field="endDate" max="9999-12-31"></label>
+      <label>終わりの時刻<input type="time" data-field="endTime"></label>
+      <p class="problem" data-problem="endDate"></p>
+      <p class="problem" data-problem="endTime"></p>
+    </div>
   </li>
 </template>
 

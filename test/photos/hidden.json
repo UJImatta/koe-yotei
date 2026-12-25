@@ -1,0 +1,10 @@
+[
+{"id":"h01","kind":"チラシ","paper":"指が開始と終了の時刻に重なっている","now":"2026-12-25T10:00","events":[{"title":"落語","date":"2027-01-23","time":null,"endDate":"2027-01-23","endTime":null,"allDay":false}]},
+{"id":"h02","kind":"お知らせ","paper":"日の数字に濃いしみ。曜日は読める","now":"2026-12-25T10:00","events":[{"title":"清掃","date":null,"time":"10:00","endDate":null,"endTime":"12:00","allDay":false}]},
+{"id":"h03","kind":"予約票","paper":"右端が写真から切れて、時刻が途中まで","now":"2026-12-25T10:00","events":[{"title":"整体","date":"2027-01-14","time":null,"endDate":"2027-01-14","endTime":null,"allDay":false}]},
+{"id":"h04","kind":"お知らせ","paper":"照明の反射で、日付が白く飛んでいる","now":"2026-12-25T10:00","events":[{"title":"面談","date":null,"time":"16:20","endDate":null,"endTime":"16:40","allDay":false}]},
+{"id":"h05","kind":"お知らせ","paper":"4行の表の3行目だけ、時刻ににじみ","now":"2026-12-25T10:00","events":[{"title":"体操","date":"2027-01-13","time":"10:00","endDate":"2027-01-13","endTime":"11:00","allDay":false},{"title":"囲碁","date":"2027-01-18","time":"13:30","endDate":"2027-01-18","endTime":"15:30","allDay":false},{"title":"歌","date":"2027-01-21","time":null,"endDate":"2027-01-21","endTime":null,"allDay":false},{"title":"茶話会","date":"2027-01-28","time":"14:00","endDate":"2027-01-28","endTime":"15:30","allDay":false}]},
+{"id":"h06","kind":"チラシ","paper":"終わりの時刻だけ、指で隠れている","now":"2026-12-25T10:00","events":[{"title":"写真","date":"2027-02-06","time":"13:00","endDate":"2027-02-06","endTime":null,"allDay":false}]},
+{"id":"h07","kind":"予約票","paper":"月と日が手ぶれで流れている。時刻は読める","now":"2026-12-25T10:00","events":[{"title":"相談","date":null,"time":"11:15","endDate":null,"endTime":"12:15","allDay":false}]},
+{"id":"h08","kind":"予約票","paper":"手書きの日の一の位が水でにじんでいる","now":"2026-12-25T10:00","events":[{"title":"眼科","date":null,"time":"16:45","endDate":null,"endTime":"17:45","allDay":false}]}
+]

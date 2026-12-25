@@ -1,11 +1,13 @@
+import { MAX_DRAFTS, edit, leadOf, newDraft, readyToSave, rowOf } from './drafts.mjs';
 import {
-  ERRORS, SETUP_REASONS, describeDay, describeWhen, firstState, formatElapsed, formatRegistration, isEvent,
+  SETUP_REASONS, describeDay, describeWhen, firstState, formatElapsed, formatRegistration, isEvent,
   parseRegistration, parseReply, pushLevel, quietRing, ringPath, statusOf, todayInJapan, transition,
 } from './logic.mjs';
+import { shrink } from './photo.mjs';
 import { record } from './recorder.mjs';
 
 const TIMEOUT_MS = 90_000;
-const KEEP = 20;
+const KEEP = MAX_DRAFTS;
 const REGISTRATION = 'koe-yotei.registration';
 const ADDED = 'koe-yotei.added';
 
@@ -62,7 +64,8 @@ async function call(payload) {
   }
 }
 
-const newRequest = (content) => ({ requestId: crypto.randomUUID().replaceAll('-', ''), ...content });
+const newRequestId = () => crypto.randomUUID().replaceAll('-', '');
+const newRequest = (content) => ({ action: 'add', requestId: newRequestId(), ...content });
 
 // ---- State ----
 
@@ -70,7 +73,7 @@ let state = firstState(registration !== null);
 let session = null;
 let levels = quietRing();
 
-const ENTER = { recording: listen, sending: add };
+const ENTER = { recording: listen, sending: deliver };
 
 function dispatch(event) {
   const previous = state;
@@ -102,13 +105,30 @@ async function listen() {
   }[outcome.kind]());
 }
 
-async function add() {
-  const reply = await call({ action: 'add', ...state.request });
+async function deliver() {
+  const { request } = state;
+  const reply = await (request.action === 'read' ? read(request.file) : call(request));
   if (!reply.ok) return dispatch({ type: 'FAILED', code: reply.error });
+  if (request.action === 'read') {
+    return dispatch({ type: 'READ', requestId: newRequestId(), drafts: reply.drafts.map(newDraft) });
+  }
   for (const event of [...reply.events].reverse()) addCard(event);
-  if (state.request.text) $('text').value = '';
+  if (request.text) $('text').value = '';
   dispatch({ type: 'ADDED', transcript: reply.transcript, events: reply.events });
   remember(reply.events);
+}
+
+async function read(file) {
+  let small;
+  try {
+    small = await shrink(file);
+  } catch {
+    return { ok: false, error: 'bad_photo' };
+  }
+  small.canvas.setAttribute('role', 'img');
+  small.canvas.setAttribute('aria-label', '撮った写真');
+  $('photo').replaceChildren(small.canvas);
+  return call({ action: 'read', photo: small.photo });
 }
 
 // ---- Events on screen ----
@@ -116,8 +136,10 @@ async function add() {
 /** Newest first. */
 let cards = [];
 
+const NO_DAY = { month: '日付', date: '？', weekday: '未入力', ink: 'none' };
+
 function fillLeaf(leaf, stamp) {
-  const { month, date, weekday, ink } = describeDay(stamp);
+  const { month, date, weekday, ink } = stamp ? describeDay(stamp) : NO_DAY;
   leaf.dataset.ink = ink;
   leaf.replaceChildren($('leaf-template').content.cloneNode(true));
   leaf.querySelector('.month').textContent = month;
@@ -169,11 +191,126 @@ async function undo(card) {
   if (reply.error === 'auth') dispatch({ type: 'SETUP', reason: 'auth' });
 }
 
+// ---- The list that was read from a photo ----
+
+/** One per draft, in the same order. The rows stay in place while the person types in them. */
+let rows = [];
+
+function change(index, field, value) {
+  dispatch({ type: 'CHANGED', drafts: state.drafts.map((draft, i) => (i === index ? edit(draft, field, value) : draft)) });
+}
+
+function makeRow(index) {
+  const node = $('draft-template').content.firstElementChild.cloneNode(true);
+  const inputs = [...node.querySelectorAll('[data-field]')];
+  for (const input of inputs) {
+    const { field } = input.dataset;
+    const problem = node.querySelector(`[data-problem="${field}"]`);
+    if (problem) {
+      problem.id = `problem-${index}-${field}`;
+      input.setAttribute('aria-describedby', problem.id);
+    }
+    input.addEventListener('input', () => change(index, field, input.type === 'checkbox' ? input.checked : input.value));
+  }
+  const fix = node.querySelector('.fix');
+  fix.addEventListener('click', () => change(index, 'open', !state.drafts[index].open));
+  return { node, inputs, fix };
+}
+
+function drawRow({ node, inputs, fix }, draft) {
+  const { name, when, notes, problems } = rowOf(draft, todayInJapan(new Date()));
+  const open = draft.chosen && draft.open;
+  const find = (selector) => node.querySelector(selector);
+  node.dataset.chosen = draft.chosen;
+  fillLeaf(find('.leaf'), draft.date);
+  find('h3').textContent = name;
+  find('h3').dataset.wrong = problems.some(({ field }) => field === 'title');
+  find('.when').replaceChildren(...unbroken(when));
+  find('.when').dataset.wrong = problems.some(({ field }) => field !== 'title');
+  find('.phrase').textContent = draft.phrase && `紙の文字: ${draft.phrase}`;
+  find('.notes').replaceChildren(...notes.map((words) => {
+    const item = document.createElement('li');
+    item.textContent = words;
+    return item;
+  }));
+  find('.notes').hidden = notes.length === 0;
+
+  fix.hidden = !draft.chosen;
+  fix.textContent = open ? '閉じる' : '直す';
+  fix.setAttribute('aria-label', `${fix.textContent} ${name}`);
+  fix.setAttribute('aria-expanded', String(open));
+  find('.fields').hidden = !open;
+  find('.fields').setAttribute('aria-label', name);
+  for (const input of inputs) {
+    const { field } = input.dataset;
+    if (input.type === 'checkbox') input.checked = draft[field];
+    // An input that holds a half-typed date reports an empty value, and writing to it would erase that.
+    else if (input.value !== (draft[field] ?? '')) input.value = draft[field] ?? '';
+    if (field === 'chosen') input.setAttribute('aria-label', `入れる ${name}`);
+    if (field === 'time' || field === 'endTime') input.parentElement.hidden = draft.allDay;
+  }
+  for (const line of node.querySelectorAll('.problem')) {
+    const words = problems.find(({ field }) => field === line.dataset.problem)?.words ?? '';
+    write(line, words);
+    inputs.find(({ dataset }) => dataset.field === line.dataset.problem).setAttribute('aria-invalid', String(words !== ''));
+  }
+}
+
+function renderList() {
+  const { drafts } = state;
+  $('review').hidden = !drafts;
+  if (!drafts) {
+    rows = [];
+    $('drafts').replaceChildren();
+    $('photo').replaceChildren();
+    return;
+  }
+  if (!rows.length) {
+    rows = drafts.map((_, index) => makeRow(index));
+    $('drafts').replaceChildren(...rows.map(({ node }) => node));
+    $('photo-box').open = false;
+  }
+  const mayChange = state.name === 'reviewing';
+  $('review-lead').textContent = leadOf(drafts, mayChange);
+  $('review-limit').hidden = drafts.length < MAX_DRAFTS;
+  $('draft-list').disabled = !mayChange;
+  drafts.forEach((draft, index) => drawRow(rows[index], draft));
+}
+
+function save() {
+  const { drafts } = state;
+  const { problem, events } = readyToSave(drafts);
+  if (problem) {
+    const { index, field, words } = problem;
+    dispatch({ type: 'REFUSED', words, drafts: drafts.map((draft, i) => (i === index ? { ...draft, open: true } : draft)) });
+    // The whole row, because the words from the paper are needed to fill the gap.
+    rows[index].node.scrollIntoView();
+    rows[index].inputs.find(({ dataset }) => dataset.field === field).focus();
+  } else if (events.length) {
+    dispatch({ type: 'SAVE', events });
+  } else {
+    rows[0].inputs[0].focus();
+  }
+}
+
 // ---- Drawing ----
+
+/** Screen readers read a line again whenever it is written, even with the same words. */
+function write(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
 
 function drawRing() {
   if (calm.matches) $('ring').style.opacity = String(0.35 + 0.65 * Math.min(1, levels[0] * 8));
   else $('ticks').setAttribute('d', ringPath(levels));
+}
+
+const isGone = (node) => Boolean(node.closest('[hidden]')) || getComputedStyle(node).visibility === 'hidden';
+
+/** Where the focus goes when the button that had it is gone. */
+function restingPlace() {
+  if (!state.drafts) return $('mic');
+  return $({ reviewing: 'review-title', sending: 'save', error: 'resend' }[state.name]);
 }
 
 function render(previous) {
@@ -182,10 +319,13 @@ function render(previous) {
   document.body.dataset.step = state.step ?? '';
   $('setup').hidden = state.name !== 'setup';
   $('home').hidden = state.name === 'setup';
-  $('open-settings').hidden = ['setup', 'recording', 'sending'].includes(state.name);
-  if (state.name === 'setup') renderSetup(previous);
-  else renderHome();
-  if (state.name !== 'setup' && focused.closest('[hidden]')) $('mic').focus();
+  $('open-settings').hidden = ['setup', 'recording', 'sending'].includes(state.name) || Boolean(state.drafts);
+  renderList();
+  if (state.name === 'setup') return renderSetup(previous);
+  renderHome();
+  const listCameOrWent = Boolean(state.drafts) !== Boolean(previous?.drafts);
+  if (listCameOrWent) scrollTo(0, 0);
+  if (isGone(focused) || (listCameOrWent && state.drafts)) restingPlace().focus({ preventScroll: Boolean(state.drafts) });
 }
 
 function renderSetup(previous) {
@@ -201,20 +341,31 @@ function renderSetup(previous) {
 }
 
 function renderHome() {
-  const { title, detail } = statusOf(state);
-  $('status-title').textContent = title;
-  $('status-detail').textContent = detail;
+  const { title, detail, type } = statusOf(state);
+  write($('status-title'), title);
+  write($('status-detail'), detail);
 
-  const listening = state.name === 'recording' && state.step !== 'closing';
-  const busy = state.name === 'sending' || state.step === 'closing';
-  $('mic-label').textContent = listening ? '止めて送る' : busy ? '送信中' : state.request ? '話し直す' : '話す';
+  const { name, drafts } = state;
+  const listening = name === 'recording' && state.step !== 'closing';
+  const busy = name === 'sending' || state.step === 'closing';
+  const mayRepeat = state.request?.action === 'add';
+  $('mic-label').textContent = listening ? '止めて送る' : busy ? '送信中' : mayRepeat ? '話し直す' : '話す';
   $('mic').setAttribute('aria-disabled', String(busy));
   if (state.step === 'opening') $('elapsed').textContent = formatElapsed(0);
+  $('talk-mic').hidden = Boolean(drafts);
   $('cancel').hidden = !listening;
-  $('resend').hidden = !(state.name === 'error' && state.request);
-  $('toggle-text').hidden = listening;
-  if (state.name === 'error' && ERRORS[state.code].type) openText(true);
-  $('text-form').hidden = listening || busy || $('toggle-text').ariaExpanded !== 'true';
+  $('resend').hidden = !(name === 'error' && state.request);
+  $('photo-entry').hidden = Boolean(drafts);
+  $('toggle-text').hidden = listening || Boolean(drafts);
+  if (type) openText(true);
+  $('text-form').hidden = listening || busy || Boolean(drafts) || $('toggle-text').ariaExpanded !== 'true';
+
+  const count = drafts?.filter(({ chosen }) => chosen).length;
+  $('save').hidden = !drafts || name === 'error';
+  $('save').setAttribute('aria-disabled', String(busy || count === 0));
+  $('save-label').textContent = busy ? '入れています' : count ? `${count}件をカレンダーに入れる` : '入れる予定を選んでください';
+  $('discard').hidden = !drafts;
+  $('discard').textContent = name === 'error' ? '送り直さずにやめる' : '入れずにやめる';
 
   if (!listening) {
     levels = quietRing();
@@ -222,15 +373,19 @@ function renderHome() {
     $('ring').style.opacity = '';
   }
 
-  const current = new Set(state.name === 'done' ? state.ids : []);
-  $('today').hidden = state.name === 'done';
-  $('result').hidden = state.name !== 'done';
+  const current = new Set(name === 'done' ? state.ids : []);
+  $('today').hidden = name === 'done' || Boolean(drafts);
+  $('result').hidden = name !== 'done';
   fillLeaf($('today-leaf'), todayInJapan(new Date()));
-  if (state.name === 'done') $('transcript').textContent = state.transcript;
+  if (name === 'done') {
+    $('result-title').textContent = state.transcript === null ? 'カレンダーに入れた予定' : '聞き取った言葉';
+    $('transcript').hidden = state.transcript === null;
+    $('transcript').textContent = state.transcript;
+  }
   $('result-events').replaceChildren(...cards.filter(({ id }) => current.has(id)).map(({ node }) => node));
   const earlier = cards.filter(({ id }) => !current.has(id)).slice(0, KEEP);
   $('earlier-events').replaceChildren(...earlier.map(({ node }) => node));
-  $('earlier').hidden = earlier.length === 0;
+  $('earlier').hidden = earlier.length === 0 || Boolean(drafts);
 }
 
 function openText(open) {
@@ -246,6 +401,20 @@ $('mic').addEventListener('click', () => {
 });
 $('cancel').addEventListener('click', () => session.cancel());
 $('resend').addEventListener('click', () => dispatch({ type: 'RESEND' }));
+$('save').addEventListener('click', () => { if (state.name === 'reviewing') save(); });
+$('discard').addEventListener('click', () => dispatch({ type: 'DISCARD' }));
+
+// Android offers the camera only for an input with `capture`, and that input offers nothing else.
+$('take-photo').hidden = !('capture' in $('camera'));
+for (const [button, picker] of [['take-photo', 'camera'], ['choose-photo', 'album']]) {
+  $(button).addEventListener('click', () => $(picker).click());
+  $(picker).addEventListener('change', () => {
+    const [file] = $(picker).files;
+    // Otherwise choosing the same picture again would not count as a change.
+    $(picker).value = '';
+    if (file) dispatch({ type: 'SEND', request: { action: 'read', file } });
+  });
+}
 
 $('toggle-text').addEventListener('click', () => {
   const open = $('text-form').hidden;

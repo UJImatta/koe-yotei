@@ -232,3 +232,117 @@ test('SPEC の失敗には、どれも次にすることが書いてある', () 
     assert.equal(detail.includes('もう一度送る'), resend, code);
   }
 });
+
+const DRAFT = {
+  title: '歯科', date: '2027-01-14', time: '10:30', endDate: '2027-01-14', endTime: '11:30', allDay: false,
+  phrase: '1月14日(木) 10:30', doubts: ['weekday'],
+};
+
+test('返事: 写真の下書きは、読めなかったところが null のまま届く', () => {
+  const unread = { ...DRAFT, title: null, date: null, time: null, endDate: null, endTime: null, phrase: '', doubts: [] };
+  const allDay = { ...DRAFT, time: null, endTime: null, allDay: true };
+  const drafts = [DRAFT, unread, allDay];
+  assert.deepEqual(parseReply('read', { ok: true, drafts }), { ok: true, drafts });
+  assert.deepEqual(parseReply('read', { ok: true, drafts: [] }), { ok: false, error: 'no_event' });
+  assert.deepEqual(parseReply('read', { ok: false, error: 'upstream' }), { ok: false, error: 'upstream' });
+});
+
+test('返事: 形の違う下書きは通さない', () => {
+  const unexpected = { ok: false, error: 'unexpected' };
+  for (const reply of [{ ok: true }, { ok: true, drafts: {} }, { ok: true, drafts: [null] }]) {
+    assert.deepEqual(parseReply('read', reply), unexpected);
+  }
+  const changes = [
+    { title: 1 }, { title: undefined }, { date: '1月14日' }, { date: '' }, { date: undefined }, { time: '24:00' },
+    { time: '9:00' }, { endDate: '2027-01-14T10:30' }, { endTime: 11 }, { allDay: true }, { allDay: null },
+    { phrase: null }, { doubts: null }, { doubts: ['constructor'] },
+  ];
+  for (const change of changes) {
+    assert.deepEqual(parseReply('read', { ok: true, drafts: [{ ...DRAFT, ...change }] }), unexpected, JSON.stringify(change));
+  }
+});
+
+test('返事: まとめて入れた予定には、聞き取った言葉が無い', () => {
+  const events = [{ id: eventId(0), title: '歯科', start: '2027-01-14T10:30', end: '2027-01-14T11:30', allDay: false }];
+  assert.deepEqual(parseReply('save', { ok: true, events }), { ok: true, transcript: null, events });
+  for (const wrong of [undefined, [], [{ ...events[0], id: 'other' }]]) {
+    assert.deepEqual(parseReply('save', { ok: true, events: wrong }), { ok: false, error: 'unexpected' });
+  }
+});
+
+const READ = { type: 'SEND', request: { action: 'read', file: {} } };
+const LIST = { type: 'READ', requestId: 'r1', drafts: [{ n: 1 }, { n: 2 }] };
+const SAVE = { type: 'SAVE', events: [{ title: 'a' }] };
+
+test('流れ: 写真を読み、直し、1回でまとめて入れる', () => {
+  const reading = run(firstState(true), READ);
+  assert.match(statusOf(reading).title, /写真/);
+  const list = run(reading, LIST);
+  assert.equal(list.name, 'reviewing');
+  assert.equal(statusOf(list).title, '2件の予定を読み取りました');
+
+  const changed = run(list, { type: 'CHANGED', drafts: [{ n: 3 }] });
+  const saving = run(changed, SAVE);
+  assert.deepEqual(saving.request, { action: 'save', requestId: 'r1', events: SAVE.events });
+  assert.deepEqual(saving.drafts, [{ n: 3 }]);
+  const done = run(saving, { type: 'ADDED', transcript: null, events: [{ id: eventId(0) }] });
+  assert.equal(statusOf(done).title, '1件の予定を入れました');
+});
+
+test('流れ: 入れるのに失敗したら、同じ中身を送り直すか、やめるかだけができる', () => {
+  const saving = run(firstState(true), READ, LIST, SAVE);
+  for (const code of ['network', 'timeout', 'unexpected', 'not_ready', 'quota', 'upstream', 'calendar']) {
+    const error = run(saving, failed(code));
+    assert.equal(error.name, 'error', code);
+    assert.deepEqual(error.drafts, LIST.drafts, code);
+    assert.equal(run(error, { type: 'CHANGED', drafts: [] }), error, code);
+    assert.equal(run(error, SAVE), error, code);
+    const again = run(error, { type: 'RESEND' });
+    assert.equal(again.request, saving.request, code);
+    assert.deepEqual(again.drafts, LIST.drafts, code);
+    assert.equal(run(error, { type: 'DISCARD' }).name, 'idle', code);
+  }
+  assert.equal(run(saving, { type: 'CHANGED', drafts: [] }), saving);
+  assert.equal(run(saving, { type: 'DISCARD' }), saving);
+});
+
+test('流れ: 送り直すのをやめたときは、入ったかもしれないと知らせる', () => {
+  const gaveUp = run(firstState(true), READ, LIST, SAVE, failed('timeout'), { type: 'DISCARD' });
+  assert.match(statusOf(gaveUp).detail, /入った予定があるかもしれません/);
+  const discarded = run(firstState(true), READ, LIST, { type: 'DISCARD' });
+  assert.deepEqual(statusOf(discarded), statusOf(firstState(true)));
+});
+
+test('流れ: 中身のせいで断られたら、同じ番号のまま直せる', () => {
+  const list = run(firstState(true), READ, LIST, SAVE, failed('bad_request'));
+  assert.deepEqual([list.name, list.requestId, list.drafts], ['reviewing', 'r1', LIST.drafts]);
+  assert.equal(statusOf(list).title, 'まだ入れていません');
+});
+
+test('流れ: 止まった理由は、何かを直すと消える', () => {
+  const list = run(firstState(true), READ, LIST);
+  const refused = run(list, { type: 'REFUSED', drafts: list.drafts, words: '日付を入れてください' });
+  assert.deepEqual(statusOf(refused), { title: 'まだ入れていません', detail: '日付を入れてください' });
+  assert.deepEqual(statusOf(run(refused, { type: 'CHANGED', drafts: list.drafts })), statusOf(list));
+});
+
+test('流れ: 一覧があるあいだは、別のことを始めない', () => {
+  const list = run(firstState(true), READ, LIST);
+  for (const event of [START, SEND, READ, { type: 'SETUP', reason: 'replace' }]) assert.equal(transition(list, event), list);
+});
+
+test('写真と一覧の失敗にも、何をすればよいかが書いてある', () => {
+  const codes = ['not_ready', 'bad_request', 'no_event', 'quota', 'upstream', 'calendar', 'network', 'timeout', 'unexpected', 'bad_photo'];
+  for (const code of codes) {
+    const state = run(firstState(true), READ, failed(code));
+    const { title, detail } = statusOf(state);
+    assert.ok(title && detail, code);
+    assert.equal(detail.includes('もう一度送る'), state.request !== null, code);
+  }
+  for (const code of ['quota', 'upstream', 'network', 'timeout', 'unexpected']) {
+    assert.match(statusOf(run(firstState(true), READ, failed(code))).detail, /まだ何も入れていません/, code);
+  }
+  for (const code of ['upstream', 'network', 'timeout', 'unexpected', 'calendar']) {
+    assert.match(statusOf(run(firstState(true), READ, LIST, SAVE, failed(code))).detail, /二重には入りません/, code);
+  }
+});

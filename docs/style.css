@@ -162,6 +162,55 @@ blockquote::after { content: "」"; }
 .event[data-undo="undone"] :is(.leaf, h3, .when) { opacity: 0.55; }
 .event[data-undo="undone"] :is(h3, .when) { text-decoration: line-through; }
 
+/* ---- The list that was read from a photo ---- */
+
+#review-lead { margin-top: 4px; }
+#review .note { margin-top: 4px; }
+summary { width: fit-content; min-height: 44px; padding: 10px 0; line-height: 24px; font-size: 15px; font-weight: 600; cursor: pointer; }
+canvas { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; }
+fieldset { margin: 0; padding: 0; border: 0; }
+#review .events { margin-top: 4px; }
+
+.draft {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.pick { grid-row: 1 / 3; align-self: start; display: flex; align-items: center; gap: 10px; min-width: 44px; cursor: pointer; }
+.draft .leaf { width: 54px; }
+.draft .leaf .date { font-size: 26px; }
+.draft .leaf :is(.month, .weekday) { font-size: 12px; }
+.draft h3 { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.fix { min-width: 44px; min-height: 44px; margin: -10px -8px -10px 0; padding: 0 8px; align-self: start; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.read { grid-column: 2 / -1; }
+.phrase { font-size: 13px; line-height: 1.5; color: var(--soft); }
+.phrase:empty { display: none; }
+.notes li { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--shu-text); }
+.notes li::before { content: "※ "; }
+
+/* A gap that is missing its day must not pass for a day printed in red. */
+.leaf[data-ink="none"] { border: 2px dashed var(--shu-text); background: none; color: var(--shu-text); }
+.leaf[data-ink="none"] .month { background: none; color: inherit; }
+.draft [data-wrong="true"] { color: var(--shu-text); font-weight: 600; }
+
+.draft[data-chosen="false"] :is(.leaf, h3, .read) { opacity: 0.55; }
+
+.fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding-bottom: 4px; }
+.fields label { display: grid; gap: 4px; align-content: start; font-size: 14px; font-weight: 600; }
+.fields :is(.wide, .problem) { grid-column: 1 / -1; }
+.fields .problem { margin-top: -4px; }
+.fields .check { display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px; padding-right: 12px; font-size: 16px; cursor: pointer; }
+.fields input:not([type="checkbox"]) { min-height: 48px; padding-inline: 10px; }
+input[type="checkbox"] { flex: none; width: 24px; height: 24px; margin: 0; padding: 0; accent-color: var(--ai-text); }
+fieldset:disabled :is(.pick, .check, .fix) { cursor: default; }
+fieldset:disabled .fix { opacity: 0.5; }
+
+/* The list may be pulled down by accident, and a reload would lose what was corrected. */
+html:has(#review:not([hidden])) { overscroll-behavior-y: contain; }
+
 /* ---- Talk side: one flat field whose ink says what is happening ---- */
 
 .talk {
@@ -185,9 +234,29 @@ blockquote::after { content: "」"; }
 .status { max-width: 25em; }
 #status-title { font-size: 20px; font-weight: 700; line-height: 1.4; }
 #status-detail { margin-top: 2px; font-size: 15px; line-height: 1.55; }
+#status-detail:empty { display: none; }
 
 .on-field { background: #fff; color: #1a222b; padding: 0 28px; }
 .plain { min-height: 44px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+
+.photo-entry { display: flex; gap: 10px; width: 100%; max-width: 340px; }
+.photo-entry button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-color: rgb(255 255 255 / 0.6);
+  font-size: 15px;
+}
+.photo-entry svg, #save svg { flex: none; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+
+#save, .talk:has(#talk-mic[hidden]) #resend { width: 100%; max-width: 340px; font-size: 17px; font-weight: 700; }
+#save { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#save svg { display: none; stroke-width: 3; stroke-dasharray: 14 43; transform-origin: center; }
+[data-state="sending"] #save svg { display: block; animation: sweep 1.4s linear infinite; }
+#save[aria-disabled="true"] { cursor: default; opacity: 0.75; }
 
 .mic { position: relative; width: var(--mic-size); aspect-ratio: 1; }
 #ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -236,8 +305,9 @@ blockquote::after { content: "」"; }
 [data-state="recording"]:not([data-step="closing"]) :is(.icon-stop, #elapsed) { display: block; }
 [data-state="recording"]:not([data-step="closing"]) .icon-mic { display: none; }
 
-/* Keeps its place, so the round button stays under the thumb while sending. */
-:is([data-state="sending"], [data-step="closing"]) #toggle-text { visibility: hidden; }
+/* Keeps its place, so the round button stays under the thumb while recording and sending. */
+:is([data-state="sending"], [data-step="closing"]) :is(#toggle-text, #discard) { visibility: hidden; }
+:is([data-state="sending"], [data-state="recording"]) .photo-entry { visibility: hidden; }
 
 #text-form { width: 100%; max-width: 420px; display: grid; gap: 10px; padding-bottom: 8px; text-align: left; }
 #text-form label { font-size: 15px; font-weight: 600; }
@@ -290,6 +360,8 @@ dialog::backdrop { background: rgb(10 14 18 / 0.55); }
 
 @media (max-width: 759px) {
   [data-state="done"], [data-state="error"] { --mic-size: 168px; }
+  /* Keeps an input that gets the focus out from under the field. */
+  #review :is(summary, button, input) { scroll-margin-bottom: 250px; }
 }
 @media (max-width: 759px) and (max-height: 700px) {
   :root { --mic-size: 160px; }
@@ -331,5 +403,5 @@ dialog::backdrop { background: rgb(10 14 18 / 0.55); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
   #ring { transition: opacity 0.3s !important; }
-  #sweep { animation: none !important; stroke-dasharray: none; }
+  #sweep, #save svg { animation: none !important; stroke-dasharray: none; }
 }
