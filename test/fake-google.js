@@ -30,6 +30,8 @@ function printed(title, fields) {
     month: null,
     day: null,
     weekday: null,
+    relative: null,
+    sent: null,
     time: null,
     period: 'なし',
     endMonth: null,

@@ -7,7 +7,7 @@ const core = loadGas(['Core.js']);
 const NOW = '2026-12-25T10:00'; // 金曜
 
 function drafts(events, now = NOW) {
-  return JSON.parse(JSON.stringify(core('parsePhoto')(geminiAnswer({ events }).body, now)));
+  return JSON.parse(JSON.stringify(core('parseDrafts')(geminiAnswer({ events }).body, now)));
 }
 
 function draft(fields, now) {
@@ -63,6 +63,22 @@ const allDay = [
   ['4月1日〜3月31日 → 翌年まで', { month: 4, day: 1, endMonth: 3, endDay: 31 }, '2027-04-01', '2028-03-31'],
   ['1月□日〜20日 → 終わりは1月', { month: 1, endDay: 20, ...nowhere }, null, '2027-01-20'],
   ['□月□日〜20日 → 終わりも決めない', { endDay: 20, ...nowhere }, null, null],
+  ['今日', { relative: '今日' }, '2026-12-25', '2026-12-25', ['relative']],
+  ['明日', { relative: '明日' }, '2026-12-26', '2026-12-26', ['relative']],
+  ['明日、曜日が違う', { relative: '明日', weekday: '月' }, '2026-12-26', '2026-12-26', ['relative', 'weekday']],
+  ['明日 12/27 → 書いてある月日', { relative: '明日', month: 12, day: 27 }, '2026-12-27', '2026-12-27'],
+  ['明日 27日 → 合わないので決めない', { relative: '明日', day: 27 }, null, null],
+  ['12/21 に書いた、しあさって', { relative: 'しあさって', sent: '12/21' }, '2026-12-24', '2026-12-24', ['relative', 'past']],
+  ['昨日書いた、あさって', { relative: 'あさって', sent: '昨日' }, '2026-12-26', '2026-12-26', ['relative']],
+  ['去年の 12/30 に書いた、明日', { relative: '明日', sent: '12/30' }, '2025-12-31', '2025-12-31', ['relative', 'past']],
+  ['書いた日が崩れている → 今日から', { relative: '明日', sent: '13/45' }, '2026-12-26', '2026-12-26', ['relative']],
+  ['今週の日曜', { relative: '今週', weekday: '日' }, '2026-12-27', '2026-12-27', ['relative']],
+  ['来週の日曜 → 月曜から数える', { relative: '来週', weekday: '日' }, '2027-01-03', '2027-01-03', ['relative']],
+  ['12/18 に書いた、再来週の火曜', { relative: '再来週', weekday: '火', sent: '12/18' }, '2026-12-29', '2026-12-29', ['relative']],
+  ['来週だけ → 決めない', { relative: '来週' }, null, null],
+  ['来月の5日', { relative: '来月', day: 5 }, '2027-01-05', '2027-01-05', ['relative']],
+  ['再来月の30日 → 無い日は決めない', { relative: '再来月', day: 30 }, null, null],
+  ['来月だけ → 決めない', { relative: '来月' }, null, null],
   ['22日〜26日', { month: 2, day: 22, endDay: 26 }, '2027-02-22', '2027-02-26'],
   ['30日〜2日 → 月をまたぐ', { month: 11, day: 30, endDay: 2 }, '2027-11-30', '2027-12-02', ['endUndated']],
   ['12月30日〜1月2日 → 年をまたぐ', { month: 12, day: 30, endMonth: 1, endDay: 2 }, '2026-12-30', '2027-01-02'],

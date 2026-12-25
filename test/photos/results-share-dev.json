@@ -1,0 +1,406 @@
+[
+  {
+    "id": "x01",
+    "kind": "トーク",
+    "paper": "今日の夜",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "ゲーム",
+        "date": "2026-12-26",
+        "time": "20:00",
+        "endDate": "2026-12-26",
+        "endTime": "21:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "ゲーム",
+        "date": "2026-12-26",
+        "time": "20:00",
+        "endDate": "2026-12-26",
+        "endTime": "21:00",
+        "allDay": false,
+        "phrase": "今日の夜8時から通話つないでやろ",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x02",
+    "kind": "トーク",
+    "paper": "12月21日の「今週の日曜」",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "フットサル",
+        "date": "2026-12-27",
+        "time": "11:00",
+        "endDate": "2026-12-27",
+        "endTime": "12:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "フットサル",
+        "date": "2026-12-27",
+        "time": "11:00",
+        "endDate": "2026-12-27",
+        "endTime": "12:00",
+        "allDay": false,
+        "phrase": "今週の日曜、11時集合で！",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x03",
+    "kind": "トーク",
+    "paper": "やめた日と、新しく決めた日",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "ランチ",
+        "date": "2027-01-08",
+        "time": "12:00",
+        "endDate": "2027-01-08",
+        "endTime": "13:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "ランチ",
+        "date": "2027-01-08",
+        "time": "12:00",
+        "endDate": "2027-01-08",
+        "endTime": "13:00",
+        "allDay": false,
+        "phrase": "1/8(金)の12時",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x04",
+    "kind": "メール",
+    "paper": "本の取り置き期限",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "",
+        "date": "2027-01-06",
+        "time": null,
+        "endDate": "2027-01-06",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "あおば町立図書館 星をつなぐ手紙の取り置き期限",
+        "date": "2027-01-06",
+        "time": null,
+        "endDate": "2027-01-06",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "1月6日(水)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x05",
+    "kind": "ウェブ",
+    "paper": "展示の期間と時間",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "",
+        "date": "2027-01-15",
+        "time": "10:00",
+        "endDate": "2027-01-31",
+        "endTime": "17:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "特別展 ちいさな機械の百年",
+        "date": "2027-01-15",
+        "time": "10:00",
+        "endDate": "2027-01-31",
+        "endTime": "17:00",
+        "allDay": false,
+        "phrase": "1月15日(金)〜1月31日(日) 10:00〜17:00",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x06",
+    "kind": "投稿",
+    "paper": "12月25日に書かれた「明日」",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "配信",
+        "date": "2026-12-26",
+        "time": "15:00",
+        "endDate": "2026-12-26",
+        "endTime": "16:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "雑談配信",
+        "date": "2026-12-26",
+        "time": "15:00",
+        "endDate": "2026-12-26",
+        "endTime": "16:00",
+        "allDay": false,
+        "phrase": "明日15時から雑談配信します！",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x07",
+    "kind": "トーク",
+    "paper": "予定のない雑談",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [],
+    "actual": [],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "x08",
+    "kind": "アプリ",
+    "paper": "飛行機の予約",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "",
+        "date": "2027-02-03",
+        "time": "07:25",
+        "endDate": "2027-02-03",
+        "endTime": "08:55",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "わたり鳥航空 WT 305便",
+        "date": "2027-02-03",
+        "time": "07:25",
+        "endDate": "2027-02-03",
+        "endTime": "08:55",
+        "allDay": false,
+        "phrase": "2027/02/03(水) 07:25 → 08:55",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "y01",
+    "kind": "文章",
+    "paper": "あしたの朝",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "当番",
+        "date": "2026-12-27",
+        "time": "09:00",
+        "endDate": "2026-12-27",
+        "endTime": "10:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "ごみ置き場の当番",
+        "date": "2026-12-27",
+        "time": "09:00",
+        "endDate": "2026-12-27",
+        "endTime": "10:00",
+        "allDay": false,
+        "phrase": "あしたの朝9時",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "y02",
+    "kind": "文章",
+    "paper": "面接が2回。2回目は時間が未定",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "一次",
+        "date": "2027-01-14",
+        "time": "13:00",
+        "endDate": "2027-01-14",
+        "endTime": "13:45",
+        "allDay": false
+      },
+      {
+        "title": "二次",
+        "date": "2027-01-22",
+        "time": null,
+        "endDate": "2027-01-22",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "一次面接",
+        "date": "2027-01-14",
+        "time": "13:00",
+        "endDate": "2027-01-14",
+        "endTime": "13:45",
+        "allDay": false,
+        "phrase": "1/14(木) 13:00〜13:45",
+        "doubts": []
+      },
+      {
+        "title": "二次面接",
+        "date": "2027-01-22",
+        "time": null,
+        "endDate": "2027-01-22",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "1/22(金)",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "y03",
+    "kind": "文章",
+    "paper": "再来週の土曜",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "練習試合",
+        "date": "2027-01-09",
+        "time": "14:00",
+        "endDate": "2027-01-09",
+        "endTime": "17:00",
+        "allDay": false
+      }
+    ],
+    "actual": [
+      {
+        "title": "練習試合",
+        "date": "2027-01-09",
+        "time": "14:00",
+        "endDate": "2027-01-09",
+        "endTime": "17:00",
+        "allDay": false,
+        "phrase": "再来週の土曜、14時〜17時",
+        "doubts": [
+          "relative"
+        ]
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "y04",
+    "kind": "文章",
+    "paper": "支払いの期限",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [
+      {
+        "title": "支払",
+        "date": "2026-12-31",
+        "time": null,
+        "endDate": "2026-12-31",
+        "endTime": null,
+        "allDay": true
+      }
+    ],
+    "actual": [
+      {
+        "title": "お支払い期限",
+        "date": "2026-12-31",
+        "time": null,
+        "endDate": "2026-12-31",
+        "endTime": null,
+        "allDay": true,
+        "phrase": "2026/12/31",
+        "doubts": []
+      }
+    ],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  },
+  {
+    "id": "y05",
+    "kind": "文章",
+    "paper": "「今日」はあるが予定ではない",
+    "now": "2026-12-26T10:00",
+    "model": "gemini-3.5-flash-lite",
+    "expected": [],
+    "actual": [],
+    "pass": true,
+    "guessed": [],
+    "leftEmpty": []
+  }
+]

@@ -65,9 +65,9 @@ function add_(body) {
 }
 
 function read_(body) {
-  const photo = readPhoto(body.photo);
+  const source = readSource(body);
   const now = now_();
-  const drafts = parsePhoto(askGemini_(PHOTO_MODELS, buildPhotoRequest(photo)), now);
+  const drafts = parseDrafts(askGemini_(DRAFT_MODELS, buildDraftRequest(source)), now);
   if (drafts.length === 0) fail('no_event');
   return { ok: true, drafts };
 }

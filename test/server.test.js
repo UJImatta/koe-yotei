@@ -405,6 +405,22 @@ test('写真を送り直すと、読み直す', () => {
   assert.equal(app.post(read()).drafts.length, 1);
 });
 
+test('共有された文章も、カレンダーに触れずに下書きにする', () => {
+  const app = readyApp(geminiAnswer({ events: [printed('大掃除', { relative: '明日', time: '10:00' })] }));
+  const reply = app.post({ action: 'read', key: KEY, text: ' 明日の10時から大掃除 ' });
+  assert.deepEqual(reply.drafts.map(({ date, time, doubts }) => [date, time, doubts]), [['2026-12-26', '10:00', ['relative']]]);
+  assert.deepEqual(app.calendarCalls, []);
+  assert.match(JSON.stringify(JSON.parse(app.geminiCalls[0].payload).contents), /明日の10時から大掃除"/);
+});
+
+test('文章と写真の両方、どちらも無し、空、長すぎる文章は、Gemini に送らない', () => {
+  const app = readyApp(paper);
+  for (const fields of [{ text: '明日10時' }, { photo: undefined }, { photo: undefined, text: ' ' }, { photo: undefined, text: 'あ'.repeat(5001) }, { photo: undefined, text: 5 }]) {
+    assert.deepEqual(app.post(read(fields)), { ok: false, error: 'bad_request' });
+  }
+  assert.deepEqual(app.geminiCalls, []);
+});
+
 test('写真に予定が無ければ no_event になる', () => {
   const app = readyApp(geminiAnswer({ events: [] }));
   assert.deepEqual(app.post(read()), { ok: false, error: 'no_event' });
