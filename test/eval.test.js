@@ -5,17 +5,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { geminiAnswer, geminiText, spoken, GEMINI_KEY } = require('./fake-google.js');
+const { geminiAnswer, geminiText, printed, spoken, GEMINI_KEY } = require('./fake-google.js');
 
 const root = path.join(__dirname, '..');
 
 // 本物の道具を別のフォルダに写し、通信だけを偽物に替えて動かす。
-function prepare(t, { cases, replies, env = `GEMINI_API_KEY=${GEMINI_KEY}\n` }) {
+function prepare(t, { cases, replies, env = `GEMINI_API_KEY=${GEMINI_KEY}\n`, script = 'eval.mjs', folder = 'test' }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'koe-eval-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const folder of ['gas', 'tools']) fs.cpSync(path.join(root, folder), path.join(dir, folder), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'test'));
-  fs.writeFileSync(path.join(dir, 'test', 'dev.json'), JSON.stringify(cases));
+  const answers = path.join(dir, folder);
+  fs.mkdirSync(answers, { recursive: true });
+  fs.writeFileSync(path.join(answers, 'dev.json'), JSON.stringify(cases));
   if (env) fs.writeFileSync(path.join(dir, '.env'), env);
   const log = path.join(dir, 'requests.log');
   fs.writeFileSync(log, '');
@@ -39,12 +40,12 @@ globalThis.fetch = async (url, { body }) => {
       fs.writeFileSync(log, '');
       const { status, stdout, stderr } = spawnSync(
         process.execPath,
-        ['--import', pathToFileURL(fakeFetch).href, path.join(dir, 'tools', 'eval.mjs'), 'dev', '--rpm', '600000', ...args],
+        ['--import', pathToFileURL(fakeFetch).href, path.join(dir, 'tools', script), 'dev', '--rpm', '600000', ...args],
         { cwd: dir, encoding: 'utf8' },
       );
       return { status, output: stdout + stderr, requests: fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) };
     },
-    results: (name = 'results-dev.json') => JSON.parse(fs.readFileSync(path.join(dir, 'test', name), 'utf8')),
+    results: (name = 'results-dev.json') => JSON.parse(fs.readFileSync(path.join(answers, name), 'utf8')),
   };
 }
 
@@ -125,4 +126,57 @@ test('鍵が無ければ、送らずに理由を出して終わる', (t) => {
   assert.equal(status, 1);
   assert.match(output, /GEMINI_API_KEY/);
   assert.deepEqual(requests, []);
+});
+
+// ---- 写真の採点 ----
+
+const saturday = { month: 1, day: 9, weekday: '土' };
+const fair = { title: '市', start: '2027-01-09T10:00', end: '2027-01-09T16:00', allDay: false };
+const deadline = { title: '締切', start: '2027-01-05', end: '2027-01-05', allDay: true };
+const covered = { title: '面談', date: null, time: '10:00', endDate: null, endTime: '11:00', allDay: false };
+
+function photoCases(t, replies, cases) {
+  const prepared = prepare(t, {
+    script: 'photos/eval.mjs',
+    folder: 'test/photos',
+    cases: Object.entries(cases).map(([id, events]) => ({ id, kind: 'チラシ', paper: id, now: '2026-12-25T10:00', events })),
+    replies: Object.fromEntries(Object.entries(replies).map(([id, events]) => [id, [geminiAnswer({ events })]])),
+  });
+  fs.mkdirSync(path.join(prepared.dir, 'test/photos/images'));
+  for (const id of Object.keys(cases)) fs.writeFileSync(path.join(prepared.dir, 'test/photos/images', `${id}.jpg`), id);
+  return prepared;
+}
+
+test('写真は、件数と日時が全部合ったものだけを正解にする', (t) => {
+  const market = printed('冬の市', { ...saturday, time: '10:00', endTime: '16:00' });
+  const entry = printed('申込の締切', { month: 1, day: 5 });
+  const { run, results } = photoCases(t, {
+    right: [market, entry],
+    reordered: [entry, market],
+    missing: [market],
+    extra: [market, entry, entry],
+    otherEnd: [{ ...market, endTime: '15:00' }, entry],
+    leftEmpty: [{ ...market, unreadable: ['endTime'] }, entry],
+  }, Object.fromEntries(['right', 'reordered', 'missing', 'extra', 'otherEnd', 'leftEmpty'].map((id) => [id, [fair, deadline]])));
+  const { status, output } = run();
+  assert.equal(status, 0);
+  assert.deepEqual(results().filter(({ pass }) => pass).map(({ id }) => id), ['right', 'reordered']);
+  assert.match(output, /6枚中 2枚 \(不正解 4枚、未実施 0枚\)/);
+  assert.match(output, /読めるところを空けた: 1か所 leftEmpty 市のendTime/);
+});
+
+test('読めないところを埋めた写真と、空けた写真を見分ける', (t) => {
+  const meeting = { ...printed('面談', saturday), time: '10:00', endTime: '11:00' };
+  const { run, results } = photoCases(t, {
+    honest: [{ ...meeting, day: null, unreadable: ['date'] }],
+    guessed: [meeting],
+    allDay: [{ ...meeting, time: null, endTime: null }],
+  }, { honest: [covered], guessed: [covered], allDay: [{ ...covered, date: '2027-01-09', endDate: '2027-01-09', time: null, endTime: null }] });
+  const { output } = run();
+  assert.deepEqual(results().map(({ pass, guessed }) => [pass, guessed]), [
+    [true, []],
+    [false, ['面談のdate', '面談のendDate']],
+    [false, ['面談のtime', '面談のendTime']],
+  ]);
+  assert.match(output, /読めないところを埋めた: 4か所/);
 });
